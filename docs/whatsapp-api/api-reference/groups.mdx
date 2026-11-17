@@ -1,0 +1,731 @@
+---
+id: groups
+title: WhatsApp Groups
+description: Create and manage WhatsApp groups, invite participants, handle join requests, and send group messages using the Exotel API.
+sidebar_label: Groups
+sidebar_position: 3
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import ApiConsole from '@site/src/components/ApiConsole';
+import TryItBanner from '@site/src/components/TryItBanner';
+import RegionalUrls from '@site/src/components/RegionalUrls';
+
+# WhatsApp Groups
+
+Create and manage WhatsApp groups, invite participants, handle join requests, and send group messages (templates and free-form text).
+
+All group management requests use HTTP Basic Auth (`api_key` / `api_token`) and `Content-Type: application/json`.
+
+<TryItBanner method="POST" endpoint="/v2/accounts/{account_sid}/whatsapp/groups" />
+
+<RegionalUrls path="/v2/accounts/{account_sid}/whatsapp/groups" host="api" />
+
+## Create Group
+
+Create a WhatsApp group owned by your business phone number. Creation is asynchronous: the API returns `PENDING` with an internal `id` (and typically a `request_id`). When the group is ready, status becomes `ACTIVE` and a WhatsApp `group_id` is available.
+
+```
+POST /v2/accounts/{account_sid}/whatsapp/groups
+```
+
+### Request Body
+
+```json
+{
+  "from": "+919876500001",
+  "subject": "Order updates",
+  "description": "Customer order notifications",
+  "join_approval_mode": "approval_required"
+}
+```
+
+### Parameters
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `from` | Mandatory | Business WhatsApp number that owns the group (E.164) |
+| `subject` | Mandatory | Group subject / title |
+| `description` | Optional | Group description |
+| `join_approval_mode` | Optional | `approval_required` or `auto_approve` |
+
+### Expected Response
+
+| HTTP | Notes |
+|------|-------|
+| `200` | Success. `response.data.status` is `PENDING`. `response.data.id` is returned for tracking. |
+
+:::note
+Group create is asynchronous. Poll **List Groups** until your group is `ACTIVE` and a `group_id` is present before calling invite, invite-link, join-request, or send APIs that require `group_id`.
+:::
+
+## List Groups
+
+List WhatsApp groups for the account. Optionally filter by status.
+
+```
+GET /v2/accounts/{account_sid}/whatsapp/groups
+GET /v2/accounts/{account_sid}/whatsapp/groups?status=ACTIVE
+```
+
+### Query Parameters
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `status` | Optional | Filter by status (e.g. `ACTIVE`) |
+| `limit` | Optional | Page size. Values that are too large are rejected (e.g. `500` → `400` / `1002`) |
+
+### Expected Response
+
+| HTTP | Notes |
+|------|-------|
+| `200` | Success. `response.data.groups` is an array. Each group includes fields such as `id`, `group_id`, and `status`. |
+
+## Get Group
+
+Retrieve a single group by WhatsApp `group_id` (status, invite link, owner number / WABA, participants).
+
+```
+GET /v2/accounts/{account_sid}/whatsapp/groups/{group_id}
+```
+
+### Path Parameters
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `group_id` | Mandatory | WhatsApp group ID returned when the group is `ACTIVE` |
+
+### Expected Response
+
+| HTTP | Notes |
+|------|-------|
+| `200` | Success. `response.data.status` is `ACTIVE` for a live group. |
+| `404` | Unknown or deleted group (`1036`) |
+
+## Send Group Invite
+
+Send an invite template (Meta library template with the group link) to one or more phone numbers.
+
+```
+POST /v2/accounts/{account_sid}/whatsapp/groups/{group_id}/invites
+```
+
+### Request Body
+
+```json
+{
+  "from": "+919876500001",
+  "to": [
+    "+919876543210",
+    "+919811122233"
+  ],
+  "template": {
+    "name": "group_invite_link_concise",
+    "language": "en",
+    "body_parameters": [
+      "Order updates",
+      "Acme"
+    ],
+    "group_id_position": 3
+  }
+}
+```
+
+### Parameters
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `from` | Mandatory | Business WhatsApp number |
+| `to` | Mandatory | Array of recipient phone numbers (E.164) |
+| `template.name` | Mandatory | Approved invite template name |
+| `template.language` | Mandatory | Template language code (e.g. `en`) |
+| `template.body_parameters` | Mandatory | Ordered body parameter values for the template |
+| `template.group_id_position` | Mandatory | 1-based position of the `group_id` parameter in the template |
+
+### Expected Response
+
+| HTTP | Notes |
+|------|-------|
+| `200` | Invite accepted for delivery |
+
+:::note
+Recipients must open the invite, join the group, and (for free-form messaging) post in the group to open the 24-hour customer care window.
+:::
+
+## Get Invite Link
+
+Return the current WhatsApp invite link for the group (`https://chat.whatsapp.com/...`).
+
+```
+GET /v2/accounts/{account_sid}/whatsapp/groups/{group_id}/invite-link
+```
+
+### Expected Response
+
+| HTTP | Notes |
+|------|-------|
+| `200` | Success. Response includes a `https://chat.whatsapp.com/...` link. |
+
+## Reset Invite Link
+
+Invalidate the current invite link and issue a new one. Opening the old link shows that the invite link was reset.
+
+```
+POST /v2/accounts/{account_sid}/whatsapp/groups/{group_id}/invite-link
+```
+
+### Expected Response
+
+| HTTP | Notes |
+|------|-------|
+| `200` | Success. A new `https://chat.whatsapp.com/...` link is returned. |
+
+## List Join Requests
+
+List pending join requests for a group created with `join_approval_mode: approval_required`. Empty when the group is `auto_approve`, or when no one has requested to join yet.
+
+```
+GET /v2/accounts/{account_sid}/whatsapp/groups/{group_id}/join-requests
+```
+
+### Expected Response
+
+| HTTP | Notes |
+|------|-------|
+| `200` | Success. Pending requests include a `join_request_id` (or `id`) per request. |
+
+## Approve Join Requests
+
+Approve one or more pending join requests. Approved users are added to the group.
+
+```
+POST /v2/accounts/{account_sid}/whatsapp/groups/{group_id}/join-requests
+```
+
+### Request Body
+
+```json
+{
+  "join_requests": [
+    "<join_request_id>"
+  ]
+}
+```
+
+### Parameters
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `join_requests` | Mandatory | Array of join request IDs from **List Join Requests** |
+
+### Expected Response
+
+| HTTP | Notes |
+|------|-------|
+| `200` | Success. Response includes the `group_id`. |
+
+## Reject Join Requests
+
+Reject one or more pending join requests.
+
+```
+DELETE /v2/accounts/{account_sid}/whatsapp/groups/{group_id}/join-requests
+```
+
+### Request Body
+
+```json
+{
+  "join_requests": [
+    "<join_request_id>"
+  ]
+}
+```
+
+### Parameters
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `join_requests` | Mandatory | Array of join request IDs to reject |
+
+### Expected Response
+
+| HTTP | Notes |
+|------|-------|
+| `200` | Success. Response includes the `group_id`. |
+
+## Remove Participants
+
+Remove one or more participants from the group.
+
+```
+DELETE /v2/accounts/{account_sid}/whatsapp/groups/{group_id}/participants
+```
+
+### Request Body
+
+```json
+{
+  "participants": [
+    {
+      "user": "+919811122233"
+    }
+  ]
+}
+```
+
+### Parameters
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `participants` | Mandatory | Array of participant objects |
+| `participants[].user` | Mandatory | Participant phone number (E.164) |
+
+### Expected Response
+
+| HTTP | Notes |
+|------|-------|
+| `200` | Success. Removed users can no longer post in the group. |
+
+## Delete Group
+
+Delete the group. Remaining participants see that the group is no longer available.
+
+```
+DELETE /v2/accounts/{account_sid}/whatsapp/groups/{group_id}
+```
+
+### Expected Response
+
+| HTTP | Notes |
+|------|-------|
+| `200` | Success |
+| `404` | Subsequent **Get Group** on the same ID returns `404` / `1036` |
+
+## Send Messages to a Group
+
+Send WhatsApp messages to a group using the standard Messages API. Set `to` to the WhatsApp `group_id` and `content.recipient_type` to `group`.
+
+```
+POST /v2/accounts/{account_sid}/messages
+```
+
+<RegionalUrls path="/v2/accounts/{account_sid}/messages" host="api" />
+
+### Group Template Content Object (Utility)
+
+```json
+{
+  "whatsapp": {
+    "status_callback": "https://example.com/whatsapp/callback",
+    "custom_data": "order-utility",
+    "messages": [
+      {
+        "from": "+919876500001",
+        "to": "<group_id>",
+        "content": {
+          "recipient_type": "group",
+          "type": "template",
+          "template": {
+            "name": "order_confirmation",
+            "language": {
+              "code": "en_US"
+            },
+            "components": [
+              {
+                "type": "body",
+                "parameters": [
+                  { "type": "text", "text": "Rahul" },
+                  { "type": "text", "text": "ORD-12345" }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
+### Group Template Content Object (Marketing)
+
+```json
+{
+  "whatsapp": {
+    "status_callback": "https://example.com/whatsapp/callback",
+    "custom_data": "promo-marketing",
+    "messages": [
+      {
+        "from": "+919876500001",
+        "to": "<group_id>",
+        "content": {
+          "recipient_type": "group",
+          "type": "template",
+          "template": {
+            "name": "simple_promo_test",
+            "language": {
+              "code": "en"
+            }
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
+### Group Text Content Object (Free-form)
+
+```json
+{
+  "whatsapp": {
+    "status_callback": "https://example.com/whatsapp/callback",
+    "custom_data": "group-text",
+    "messages": [
+      {
+        "from": "+919876500001",
+        "to": "<group_id>",
+        "content": {
+          "recipient_type": "group",
+          "type": "text",
+          "text": {
+            "body": "Hello group — your order has been shipped."
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
+### Message Parameters
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `whatsapp.status_callback` | Optional | URL for delivery status callbacks |
+| `whatsapp.custom_data` | Optional | Opaque string echoed in callbacks |
+| `messages[].from` | Mandatory | Business WhatsApp number |
+| `messages[].to` | Mandatory | WhatsApp `group_id` |
+| `messages[].content.recipient_type` | Mandatory | Must be `group` |
+| `messages[].content.type` | Mandatory | `template` or `text` (interactive messages to a group are not supported) |
+| `messages[].content.template` | Conditional | Required when `type` is `template` |
+| `messages[].content.text.body` | Conditional | Required when `type` is `text` |
+
+### Invite via Messages API (alternative)
+
+You can also send a group invite template through the Messages API with a `group_id` body parameter:
+
+```json
+{
+  "whatsapp": {
+    "status_callback": "https://example.com/whatsapp/callback",
+    "custom_data": "group-invite",
+    "messages": [
+      {
+        "from": "+919876500001",
+        "to": "+919876543210",
+        "content": {
+          "type": "template",
+          "template": {
+            "name": "group_invite_link_concise",
+            "language": {
+              "code": "en"
+            },
+            "components": [
+              {
+                "type": "body",
+                "parameters": [
+                  { "type": "text", "text": "Order updates" },
+                  { "type": "text", "text": "Acme" },
+                  { "type": "group_id", "group_id": "<group_id>" }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
+### Expected Response
+
+| HTTP | Notes |
+|------|-------|
+| `200` / `202` | Accepted |
+| Per-message `1002` | Invalid content for groups (e.g. `interactive`), unknown / deleted `group_id`, or other validation failures |
+
+:::note
+Template messages can be sent anytime. Free-form text requires an open 24-hour window (a participant must have posted in the group). Status callbacks report a group-level `SENT`, then `DELIVERED` / `READ` per participant with `recipient_participant_id`.
+:::
+
+## Code Examples
+
+### Create Group
+
+<Tabs>
+<TabItem value="curl" label="cURL" default>
+
+```bash
+curl -u '<api_key>:<api_token>' \
+  -X POST "https://api.exotel.com/v2/accounts/<account_sid>/whatsapp/groups" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "from": "+919876500001",
+    "subject": "Order updates",
+    "description": "Customer order notifications",
+    "join_approval_mode": "approval_required"
+  }'
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+import requests
+import json
+
+payload = {
+    "from": "+919876500001",
+    "subject": "Order updates",
+    "description": "Customer order notifications",
+    "join_approval_mode": "approval_required",
+}
+response = requests.post(
+    "https://api.exotel.com/v2/accounts/<account_sid>/whatsapp/groups",
+    auth=("<api_key>", "<api_token>"),
+    headers={"Content-Type": "application/json"},
+    data=json.dumps(payload),
+)
+print(response.json())
+```
+
+</TabItem>
+<TabItem value="javascript" label="JavaScript">
+
+```javascript
+const apiKey = '<api_key>';
+const apiToken = '<api_token>';
+const accountSid = '<account_sid>';
+
+const url = `https://api.exotel.com/v2/accounts/${accountSid}/whatsapp/groups`;
+
+const payload = {
+  from: '+919876500001',
+  subject: 'Order updates',
+  description: 'Customer order notifications',
+  join_approval_mode: 'approval_required',
+};
+
+const response = await fetch(url, {
+  method: 'POST',
+  headers: {
+    'Authorization': 'Basic ' + Buffer.from(`${apiKey}:${apiToken}`).toString('base64'),
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify(payload),
+});
+
+const data = await response.json();
+console.log(data);
+```
+
+</TabItem>
+<TabItem value="php" label="PHP">
+
+```php
+<?php
+$payload = json_encode(array(
+  "from" => "+919876500001",
+  "subject" => "Order updates",
+  "description" => "Customer order notifications",
+  "join_approval_mode" => "approval_required"
+));
+
+$curl = curl_init();
+curl_setopt_array($curl, array(
+  CURLOPT_USERPWD => "<api_key>:<api_token>",
+  CURLOPT_URL => "https://api.exotel.com/v2/accounts/<account_sid>/whatsapp/groups",
+  CURLOPT_RETURNTRANSFER => true,
+  CURLOPT_POST => true,
+  CURLOPT_POSTFIELDS => $payload,
+  CURLOPT_HTTPHEADER => array("Content-Type: application/json"),
+));
+
+$response = curl_exec($curl);
+curl_close($curl);
+
+echo $response;
+?>
+```
+
+</TabItem>
+<TabItem value="go" label="Go">
+
+```go
+package main
+
+import (
+    "fmt"
+    "io/ioutil"
+    "net/http"
+    "strings"
+)
+
+func main() {
+    url := "https://api.exotel.com/v2/accounts/<account_sid>/whatsapp/groups"
+    payload := strings.NewReader(`{
+    "from": "+919876500001",
+    "subject": "Order updates",
+    "description": "Customer order notifications",
+    "join_approval_mode": "approval_required"
+  }`)
+
+    req, _ := http.NewRequest("POST", url, payload)
+    req.SetBasicAuth("<api_key>", "<api_token>")
+    req.Header.Add("Content-Type", "application/json")
+
+    res, _ := http.DefaultClient.Do(req)
+    defer res.Body.Close()
+
+    body, _ := ioutil.ReadAll(res.Body)
+    fmt.Println(string(body))
+}
+```
+
+</TabItem>
+</Tabs>
+
+### Send Text to a Group
+
+<Tabs>
+<TabItem value="curl" label="cURL" default>
+
+```bash
+curl -u '<api_key>:<api_token>' \
+  -X POST "https://api.exotel.com/v2/accounts/<account_sid>/messages" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "whatsapp": {
+      "status_callback": "https://example.com/whatsapp/callback",
+      "custom_data": "group-text",
+      "messages": [{
+        "from": "+919876500001",
+        "to": "<group_id>",
+        "content": {
+          "recipient_type": "group",
+          "type": "text",
+          "text": { "body": "Hello group — your order has been shipped." }
+        }
+      }]
+    }
+  }'
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+import requests
+import json
+
+payload = {
+    "whatsapp": {
+        "status_callback": "https://example.com/whatsapp/callback",
+        "custom_data": "group-text",
+        "messages": [{
+            "from": "+919876500001",
+            "to": "<group_id>",
+            "content": {
+                "recipient_type": "group",
+                "type": "text",
+                "text": {"body": "Hello group — your order has been shipped."},
+            },
+        }],
+    }
+}
+response = requests.post(
+    "https://api.exotel.com/v2/accounts/<account_sid>/messages",
+    auth=("<api_key>", "<api_token>"),
+    headers={"Content-Type": "application/json"},
+    data=json.dumps(payload),
+)
+print(response.json())
+```
+
+</TabItem>
+<TabItem value="javascript" label="JavaScript">
+
+```javascript
+const apiKey = '<api_key>';
+const apiToken = '<api_token>';
+const accountSid = '<account_sid>';
+
+const url = `https://api.exotel.com/v2/accounts/${accountSid}/messages`;
+
+const payload = {
+  whatsapp: {
+    status_callback: 'https://example.com/whatsapp/callback',
+    custom_data: 'group-text',
+    messages: [{
+      from: '+919876500001',
+      to: '<group_id>',
+      content: {
+        recipient_type: 'group',
+        type: 'text',
+        text: { body: 'Hello group — your order has been shipped.' },
+      },
+    }],
+  },
+};
+
+const response = await fetch(url, {
+  method: 'POST',
+  headers: {
+    'Authorization': 'Basic ' + Buffer.from(`${apiKey}:${apiToken}`).toString('base64'),
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify(payload),
+});
+
+const data = await response.json();
+console.log(data);
+```
+
+</TabItem>
+</Tabs>
+
+## Error Codes
+
+| HTTP | Code | When |
+|------|------|------|
+| `401` | `1014` | Missing / invalid authentication |
+| `400` | `1001` | Invalid request body (e.g. missing `subject` on create) |
+| `400` | `1002` | Invalid parameters (e.g. `limit` too large; interactive / invalid group send; send to deleted group) |
+| `404` | `1036` | Unknown or deleted `group_id` |
+
+## Typical Flow
+
+1. **Create Group** → receive `PENDING` + `id`
+2. **List Groups** until status is `ACTIVE` and `group_id` is present
+3. **Send Group Invite** (and/or share **Get Invite Link**)
+4. Participants join (approve via **Join Requests** if `approval_required`)
+5. **Send Messages to a Group** (templates anytime; free-form after a participant message)
+6. Optionally **Reset Invite Link**, **Remove Participants**, or **Delete Group**
+
+## Try It
+
+<ApiConsole
+  method="POST"
+  path="/v2/accounts/{account_sid}/whatsapp/groups"
+  contentType="json"
+  params={[
+    { name: 'from', required: true, type: 'string', description: 'WhatsApp-enabled business number (E.164)', placeholder: '+919876500001' },
+    { name: 'subject', required: true, type: 'string', description: 'Group subject / title', placeholder: 'Order updates' },
+    { name: 'description', required: false, type: 'string', description: 'Group description', placeholder: 'Customer order notifications' },
+    { name: 'join_approval_mode', required: false, type: 'string', description: 'approval_required or auto_approve', placeholder: 'approval_required' },
+  ]}
+/>

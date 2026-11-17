@@ -1,14 +1,14 @@
 ---
 id: overview
 title: WhatsApp - Messaging API
-description: "Exotel WhatsApp Business API — send text, media, templates, and interactive messages programmatically."
+description: "Exotel WhatsApp Business API — send text, media, templates, interactive messages, and manage WhatsApp groups programmatically."
 sidebar_label: Overview
 sidebar_position: 1
 ---
 
 # WhatsApp API
 
-Send and receive WhatsApp messages programmatically using Exotel's WhatsApp Business API. Supports text, media, templates, interactive messages, and payments.
+Send and receive WhatsApp messages programmatically using Exotel's WhatsApp Business API. Supports text, media, templates, interactive messages, groups, and payments.
 
 ## Base URL
 
@@ -41,6 +41,7 @@ https://<api_key>:<api_token><subdomain>/v2/accounts/<account_sid>/messages
 ## Key Features
 
 - **Template Messages** — Send pre-approved templates with dynamic parameters
+- **WhatsApp Groups** — Create groups, invite participants, manage join requests, and send group messages
 - **Interactive Messages** — Buttons, list menus, and call-to-action
 - **Bulk Messaging** — Up to 100 messages per API call
 - **Payment Collection** — Collect payments via WhatsApp (India, UPI/RazorPay/PayU)
@@ -62,3 +63,4 @@ https://<api_key>:<api_token><subdomain>/v2/accounts/<account_sid>/messages
 2. Get a WhatsApp-enabled phone number from Exotel
 3. Create message templates in the WhatsApp Business Manager
 4. Use the [Send Message](/docs/whatsapp-api/api-reference/send-message) endpoint
+5. Optionally create and manage [WhatsApp Groups](/docs/whatsapp-api/api-reference/groups)

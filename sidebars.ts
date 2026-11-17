@@ -84,6 +84,7 @@ const sidebars: SidebarsConfig = {
         'whatsapp-api/api-reference/send-message',
         'whatsapp-api/api-reference/receive-messages',
         'whatsapp-api/api-reference/templates',
+        'whatsapp-api/api-reference/groups',
         'whatsapp-api/api-reference/bulk-messages',
         'whatsapp-api/api-reference/payment-messages',
         'whatsapp-api/api-reference/flows',

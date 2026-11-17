@@ -90,7 +90,7 @@
         {
           "id": "api_reference",
           "title": "API Reference",
-          "description": "Send text, media, templates, and interactive WhatsApp messages.",
+          "description": "Send text, media, templates, interactive WhatsApp messages, and manage groups.",
           "icon": "book",
           "url": "https://developer.exotel.com/docs/whatsapp-api/overview",
           "cta": "developer.exotel.com"
@@ -101,6 +101,14 @@
           "description": "Send your first WhatsApp message using the Messaging API.",
           "icon": "code",
           "url": "https://developer.exotel.com/docs/whatsapp-api/api-reference/send-message",
+          "cta": "developer.exotel.com"
+        },
+        {
+          "id": "whatsapp_groups",
+          "title": "WhatsApp Groups",
+          "description": "Create groups, invite participants, and send group messages.",
+          "icon": "users",
+          "url": "https://developer.exotel.com/docs/whatsapp-api/api-reference/groups",
           "cta": "developer.exotel.com"
         },
         {
