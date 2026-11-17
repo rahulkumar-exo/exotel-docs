@@ -22,13 +22,52 @@ All group management requests use HTTP Basic Auth (`api_key` / `api_token`) and 
 
 <RegionalUrls path="/v2/accounts/{account_sid}/whatsapp/groups" host="api" />
 
+## Prerequisites
+
+| Requirement | Detail |
+|-------------|--------|
+| WhatsApp Cloud API number | The `from` number must be connected to Exotel on the **WhatsApp Cloud API**. Other setups are rejected (`422` / `1033`). |
+| Official Business Account (OBA) | The number must be a Meta **Official Business Account** (green tick). Otherwise create fails (`422` / `1034`). |
+| Number ownership | The `from` number must belong to your Exotel account (`404` / `1021` otherwise). |
+| WhatsApp Groups enabled | Groups is enabled per Exotel account. Until it is enabled, Group API calls and group sends return `403` / `1038`. Contact Exotel support to enable it. |
+| Approved invite template | To invite users by message, you need an approved template with a group-invite (`group_id`) body parameter. |
+
+## Limits
+
+| Limit | Value |
+|-------|-------|
+| Groups per business number (not deleted) | 10,000 |
+| Group subject | 1–128 characters |
+| Group description | Up to 2,048 characters |
+| Invite recipients per invite request | 1–7 numbers |
+| Participants removed per request | 1–8 |
+| Join requests approved/rejected per request | 1–100 |
+| Maximum participants per group | 8 (set by WhatsApp) |
+| List `limit` | 1–100 (default 25) |
+
 ## Create Group
 
-Create a WhatsApp group owned by your business phone number. Creation is asynchronous: the API returns `PENDING` with an internal `id` (and typically a `request_id`). When the group is ready, status becomes `ACTIVE` and a WhatsApp `group_id` is available.
+Create a WhatsApp group owned by your business phone number. Creation is **asynchronous**: the API returns `PENDING` with Exotel's internal `id`. Keep that `id` to match the group in List results while it is pending.
+
+When WhatsApp confirms the group, status becomes `ACTIVE` and a WhatsApp `group_id` (and invite link) become available. If WhatsApp rejects the create, or does not confirm it within about 30 minutes, status becomes `FAILED` — create a new group (use a new `Idempotency-Key`).
 
 ```
 POST /v2/accounts/{account_sid}/whatsapp/groups
 ```
+
+### Headers
+
+| Header | Required | Description |
+|--------|----------|-------------|
+| `Idempotency-Key` | Optional | Up to 128 characters. Retrying with the same key returns the group created by the first request (in its current status, which may already be `ACTIVE`) instead of creating a new one. Reusing a key with a different `from` or `subject` returns `409` / `1039`. |
+
+### Idempotency-Key
+
+Because create is asynchronous, callers often time out and retry. **Always send an `Idempotency-Key` on create and reuse it on retries** (timeouts, `502` / `1040`, `5xx`).
+
+- Same key + same `from` / `subject` → returns the original group (no duplicate Meta create).
+- Same key + different `from` or `subject` → `409` / `1039`.
+- Retrying **without** the key after a timeout can create a **second real group** against your Meta quota.
 
 ### Request Body
 
@@ -45,42 +84,50 @@ POST /v2/accounts/{account_sid}/whatsapp/groups
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `from` | Mandatory | Business WhatsApp number that owns the group (E.164) |
-| `subject` | Mandatory | Group subject / title |
-| `description` | Optional | Group description |
-| `join_approval_mode` | Optional | `approval_required` or `auto_approve` |
+| `from` | Mandatory | Business WhatsApp number that owns the group (with or without leading `+`) |
+| `subject` | Mandatory | Group name. 1–128 characters after trimming spaces. |
+| `description` | Optional | Group description. Up to 2,048 characters. |
+| `join_approval_mode` | Optional | `auto_approve` (**default** when omitted) — anyone with the link joins directly; `approval_required` — you approve each join request. |
 
 ### Expected Response
 
 | HTTP | Notes |
 |------|-------|
-| `200` | Success. `response.data.status` is `PENDING`. `response.data.id` is returned for tracking. |
+| `200` | Success. `response.data.status` is `PENDING`. `response.data.id` is Exotel's identifier — use it to match List results while pending. |
+
+`response.data.request_id` is WhatsApp's create request reference when Meta returns it in the create response. It may be absent if WhatsApp's answer was delayed; the group still completes in the background. Match on Exotel `id` when polling, not on `request_id`.
+
+`group_id` and `invite_link` are not returned while the group is `PENDING`.
 
 :::note
-Group create is asynchronous. Poll **List Groups** until your group is `ACTIVE` and a `group_id` is present before calling invite, invite-link, join-request, or send APIs that require `group_id`.
+Poll **List Groups** (`status=PENDING` or `status=ACTIVE`) and match by `id` until the group is `ACTIVE` (then use `group_id`) or `FAILED` (stop and create again with a new `Idempotency-Key`). Do not call invite, invite-link, join-request, or send APIs that require `group_id` until the group is `ACTIVE`.
 :::
 
 ## List Groups
 
-List WhatsApp groups for the account. Optionally filter by status.
+List your groups, oldest first (ascending `id`), one status at a time. Deleted groups are not listed.
 
 ```
 GET /v2/accounts/{account_sid}/whatsapp/groups
 GET /v2/accounts/{account_sid}/whatsapp/groups?status=ACTIVE
+GET /v2/accounts/{account_sid}/whatsapp/groups?status=PENDING
+GET /v2/accounts/{account_sid}/whatsapp/groups?status=FAILED
 ```
 
 ### Query Parameters
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
-| `status` | Optional | Filter by status (e.g. `ACTIVE`) |
-| `limit` | Optional | Page size. Values that are too large are rejected (e.g. `500` → `400` / `1002`) |
+| `status` | Optional | `ACTIVE` (**default**), `PENDING`, or `FAILED` |
+| `from` | Optional | Filter by business number (with or without `+`). Must belong to your account. |
+| `limit` | Optional | Page size, 1–100. Default 25. Values outside 1–100 return `400` / `1002`. |
+| `after` | Optional | Cursor from the previous page's `paging.after` |
 
 ### Expected Response
 
 | HTTP | Notes |
 |------|-------|
-| `200` | Success. `response.data.groups` is an array. Each group includes fields such as `id`, `group_id`, and `status`. |
+| `200` | Success. `response.data.groups` is an array (`id`, `group_id`, `status`, and related fields). `paging` is omitted on the last page. |
 
 ## Get Group
 
@@ -102,6 +149,7 @@ GET /v2/accounts/{account_sid}/whatsapp/groups/{group_id}
 |------|-------|
 | `200` | Success. `response.data.status` is `ACTIVE` for a live group. |
 | `404` | Unknown or deleted group (`1036`) |
+| `409` | Group exists but is not `ACTIVE` (`1037`) |
 
 ## Send Group Invite
 
@@ -698,19 +746,42 @@ console.log(data);
 </TabItem>
 </Tabs>
 
+## Group status lifecycle
+
+| Status | Meaning |
+|--------|---------|
+| `PENDING` | Create accepted; waiting for WhatsApp to confirm. No `group_id` or `invite_link` yet. |
+| `ACTIVE` | Group exists on WhatsApp. `group_id` available; invite, join-request, and send APIs work. |
+| `FAILED` | WhatsApp rejected the create, or did not confirm it within about 30 minutes. Create a new group with a new `Idempotency-Key`. |
+| `DELETED` | Deleted via the API or on WhatsApp. Not listed; endpoints return `404` / `1036`. |
+
+```
+POST /groups ──► PENDING ──(WhatsApp confirms)──► ACTIVE ──(DELETE)──► DELETED
+                    │
+                    └──(reject / no confirmation ~30 min)──► FAILED
+```
+
 ## Error Codes
 
 | HTTP | Code | When |
 |------|------|------|
 | `401` | `1014` | Missing / invalid authentication |
-| `400` | `1001` | Invalid request body (e.g. missing `subject` on create) |
-| `400` | `1002` | Invalid parameters (e.g. `limit` too large; interactive / invalid group send; send to deleted group) |
+| `400` | `1001` | Mandatory parameter missing (e.g. `from` or `subject` on create) |
+| `400` | `1002` | Invalid parameter (e.g. `subject` &gt; 128 chars, `description` &gt; 2048, `limit` outside 1–100, interactive / invalid group send) |
+| `404` | `1021` | Number not found, not in your account, or not fully configured |
+| `422` | `1033` | Number is not on the WhatsApp Cloud API |
+| `422` | `1034` | Number is not an Official Business Account (OBA) |
+| `422` | `1035` | 10,000 non-deleted group limit reached for this number |
 | `404` | `1036` | Unknown or deleted `group_id` |
+| `409` | `1037` | Group exists but is not `ACTIVE` |
+| `403` | `1038` | WhatsApp Groups is not enabled for this account |
+| `409` | `1039` | `Idempotency-Key` already used with a different `from` or `subject` |
+| `502` | `1040` | Upstream (WhatsApp) unavailable; safe to retry with the same `Idempotency-Key` |
 
 ## Typical Flow
 
-1. **Create Group** → receive `PENDING` + `id`
-2. **List Groups** until status is `ACTIVE` and `group_id` is present
+1. **Create Group** with an `Idempotency-Key` → receive `PENDING` + Exotel `id`
+2. **List Groups** (`status=PENDING` / `ACTIVE` / `FAILED`) and match by `id` until `ACTIVE` (use `group_id`) or `FAILED` (stop; create again with a new key)
 3. **Send Group Invite** (and/or share **Get Invite Link**)
 4. Participants join (approve via **Join Requests** if `approval_required`)
 5. **Send Messages to a Group** (templates anytime; free-form after a participant message)
@@ -723,9 +794,9 @@ console.log(data);
   path="/v2/accounts/{account_sid}/whatsapp/groups"
   contentType="json"
   params={[
-    { name: 'from', required: true, type: 'string', description: 'WhatsApp-enabled business number (E.164)', placeholder: '+919876500001' },
-    { name: 'subject', required: true, type: 'string', description: 'Group subject / title', placeholder: 'Order updates' },
-    { name: 'description', required: false, type: 'string', description: 'Group description', placeholder: 'Customer order notifications' },
-    { name: 'join_approval_mode', required: false, type: 'string', description: 'approval_required or auto_approve', placeholder: 'approval_required' },
+    { name: 'from', required: true, type: 'string', description: 'WhatsApp Cloud API OBA number (E.164)', placeholder: '+919876500001' },
+    { name: 'subject', required: true, type: 'string', description: 'Group subject (1–128 chars)', placeholder: 'Order updates' },
+    { name: 'description', required: false, type: 'string', description: 'Group description (max 2048 chars)', placeholder: 'Customer order notifications' },
+    { name: 'join_approval_mode', required: false, type: 'string', description: 'auto_approve (default) or approval_required', placeholder: 'auto_approve' },
   ]}
 />
