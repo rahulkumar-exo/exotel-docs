@@ -8,6 +8,7 @@ sidebar_position: 2
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
+import TryItBanner from '@site/src/components/TryItBanner';
 import RegionalUrls from '@site/src/components/RegionalUrls';
 
 # WhatsApp Direct Send
@@ -36,6 +37,8 @@ A bulk request can mix valid and invalid messages. Exotel accepts the valid ones
 ---
 
 ## Send a utility message
+
+<TryItBanner method="POST" endpoint="/v2/accounts/{account_sid}/messages" showButton={false} />
 
 <RegionalUrls path="/v2/accounts/{account_sid}/messages" host="api" />
 
