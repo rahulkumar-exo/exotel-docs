@@ -6,6 +6,8 @@ sidebar_label: Direct Send
 sidebar_position: 2
 ---
 
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import TryItBanner from '@site/src/components/TryItBanner';
 import RegionalUrls from '@site/src/components/RegionalUrls';
 
@@ -15,13 +17,12 @@ Direct Send lets you send utility and authentication messages as plain text outs
 
 Use the existing Send Message endpoint. Add the optional `content.category` field to a standard text message request.
 
-:::info
-`content.category` is not case-sensitive. Use `utility` or `authentication`.
-:::
+| Category | Availability | Use for |
+| --- | --- | --- |
+| `utility` | Generally available to eligible WABAs | Order, appointment and account updates |
+| `authentication` | Alpha at Meta. Enrolled WABAs only | One-time passcodes and verification codes |
 
-A bulk request can mix valid and invalid messages. Exotel accepts the valid ones and returns an error per invalid item (HTTP 207).
-
-Delivery callbacks include `template_category` set to `utility` or `authentication`.
+A bulk request can mix valid and invalid messages. Exotel accepts the valid ones and returns an error per invalid item (HTTP 207). Delivery callbacks include `template_category` set to `utility` or `authentication`.
 
 ---
 
@@ -30,7 +31,7 @@ Delivery callbacks include `template_category` set to `utility` or `authenticati
 - **Cloud API number only.** Direct Send does not support on-prem WhatsApp numbers.
 - **WABA eligibility.** Meta controls eligibility per business portfolio or WABA. Check WhatsApp Manager for a banner that shows whether your account is eligible.
   - **Utility:** Generally available to business portfolios with a messaging limit of 100,000 or unlimited. If your account is not eligible, express interest with Meta.
-  - **Authentication:** In alpha at Meta. Only accounts Meta has enrolled can use it. Express interest with Meta to be considered.
+  - **Authentication:** Only accounts Meta has enrolled can use it. Express interest with Meta to be considered.
 - **Exotel credentials.** Get your API key, API token, and Account SID from the Exotel Dashboard.
 
 ---
@@ -41,37 +42,107 @@ Delivery callbacks include `template_category` set to `utility` or `authenticati
 
 <RegionalUrls path="/v2/accounts/{account_sid}/messages" host="api" />
 
-:::caution
-Do not put offers or discounts in a utility message. Meta can limit or block Direct Send for your WABA. Send promotions on approved marketing templates.
-:::
+The examples use the Singapore base URL. Use the base URL for your region (see [Endpoint](#endpoint)).
+
+<Tabs groupId="programming-language">
+<TabItem value="curl" label="cURL">
 
 ```bash
 curl -sS -u "<API_KEY>:<API_TOKEN>" \
-  -H "Content-Type: application/json" \
   -X POST "https://api.exotel.com/v2/accounts/<ACCOUNT_SID>/messages" \
-  --data-binary @- <<'EOF'
-{
-  "whatsapp": {
-    "messages": [
-      {
-        "from": "+91XXXXXXXXXX",
-        "to": "+91YYYYYYYYYY",
-        "status_callback": "https://your-domain.com/whatsapp/webhook",
-        "custom_data": "order-4821-shipped",
-        "content": {
-          "recipient_type": "individual",
-          "type": "text",
-          "category": "utility",
-          "text": {
-            "body": "Your order 4821 has shipped. Reference 4821."
+  -H "Content-Type: application/json" \
+  -d '{
+    "whatsapp": {
+      "messages": [
+        {
+          "from": "+91XXXXXXXXXX",
+          "to": "+91YYYYYYYYYY",
+          "status_callback": "https://your-domain.com/whatsapp/webhook",
+          "custom_data": "order-4821-shipped",
+          "content": {
+            "recipient_type": "individual",
+            "type": "text",
+            "category": "utility",
+            "text": { "body": "Your order 4821 has shipped. Reference 4821." }
           }
         }
-      }
-    ]
-  }
-}
-EOF
+      ]
+    }
+  }'
 ```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+import requests
+
+payload = {
+    "whatsapp": {
+        "messages": [
+            {
+                "from": "+91XXXXXXXXXX",
+                "to": "+91YYYYYYYYYY",
+                "status_callback": "https://your-domain.com/whatsapp/webhook",
+                "custom_data": "order-4821-shipped",
+                "content": {
+                    "recipient_type": "individual",
+                    "type": "text",
+                    "category": "utility",
+                    "text": {"body": "Your order 4821 has shipped. Reference 4821."},
+                },
+            }
+        ]
+    }
+}
+
+response = requests.post(
+    "https://api.exotel.com/v2/accounts/<ACCOUNT_SID>/messages",
+    auth=("<API_KEY>", "<API_TOKEN>"),
+    json=payload,
+)
+print(response.status_code, response.json())
+```
+
+</TabItem>
+<TabItem value="nodejs" label="Node.js">
+
+```javascript
+const payload = {
+  whatsapp: {
+    messages: [
+      {
+        from: '+91XXXXXXXXXX',
+        to: '+91YYYYYYYYYY',
+        status_callback: 'https://your-domain.com/whatsapp/webhook',
+        custom_data: 'order-4821-shipped',
+        content: {
+          recipient_type: 'individual',
+          type: 'text',
+          category: 'utility',
+          text: { body: 'Your order 4821 has shipped. Reference 4821.' },
+        },
+      },
+    ],
+  },
+};
+
+const response = await fetch(
+  'https://api.exotel.com/v2/accounts/<ACCOUNT_SID>/messages',
+  {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: 'Basic ' + Buffer.from('<API_KEY>:<API_TOKEN>').toString('base64'),
+    },
+    body: JSON.stringify(payload),
+  }
+);
+console.log(response.status, await response.json());
+```
+
+</TabItem>
+</Tabs>
 
 Exotel returns HTTP 202 and a `sid`. A 202 means Exotel queued the message — not that it was delivered. Delivery status arrives at your `status_callback` URL.
 
@@ -100,89 +171,82 @@ Exotel returns HTTP 202 and a `sid`. A 202 means Exotel queued the message — n
 
 ## Send an authentication message
 
-:::note
-Confirm that Meta enrolled your WABA in the authentication alpha before proceeding.
+:::warning
+Authentication is in alpha at Meta. Confirm that Meta enrolled your WABA before you send. Otherwise the message fails with error 30018 on the callback.
 :::
+
+Use the same request as utility, with two changes:
+
+- Set `content.category` to `authentication`.
+- Set `to` to the recipient phone number in E.164 format — not a WhatsApp user ID.
 
 :::caution
 Do not put the passcode in `custom_data`. Exotel returns `custom_data` in every callback and GET response.
 :::
 
-Send the same request structure as utility, with `content.category` set to `authentication`. Use `to` as the recipient phone number in E.164 format — not a WhatsApp user ID.
-
 ```bash
 curl -sS -u "<API_KEY>:<API_TOKEN>" \
-  -H "Content-Type: application/json" \
   -X POST "https://api.exotel.com/v2/accounts/<ACCOUNT_SID>/messages" \
-  --data-binary @- <<'EOF'
-{
-  "whatsapp": {
-    "messages": [
-      {
-        "from": "+91XXXXXXXXXX",
-        "to": "+91YYYYYYYYYY",
-        "status_callback": "https://your-domain.com/whatsapp/webhook",
-        "custom_data": "login-req-1234",
-        "content": {
-          "recipient_type": "individual",
-          "type": "text",
-          "category": "authentication",
-          "text": {
-            "body": "482913 is your verification code. Do not share it with anyone."
+  -H "Content-Type: application/json" \
+  -d '{
+    "whatsapp": {
+      "messages": [
+        {
+          "from": "+91XXXXXXXXXX",
+          "to": "+91YYYYYYYYYY",
+          "status_callback": "https://your-domain.com/whatsapp/webhook",
+          "custom_data": "login-req-1234",
+          "content": {
+            "recipient_type": "individual",
+            "type": "text",
+            "category": "authentication",
+            "text": { "body": "482913 is your verification code. Do not share it with anyone." }
           }
         }
-      }
-    ]
-  }
-}
-EOF
+      ]
+    }
+  }'
 ```
 
 ---
 
 ## Send multiple messages in one request
 
-Add each message as an item in `whatsapp.messages`. Exotel returns HTTP 207 Multi-Status. Each valid item gets a `sid`; each invalid item gets its own error code.
+Add each message as an item in `whatsapp.messages`. Exotel returns HTTP 207 Multi-Status. Each valid item gets a `sid`; each invalid item gets its own error code. You can send up to 100 messages per request, the same limit as [Bulk Messages](./bulk-messages.mdx).
 
 ```bash
 curl -sS -u "<API_KEY>:<API_TOKEN>" \
-  -H "Content-Type: application/json" \
   -X POST "https://api.exotel.com/v2/accounts/<ACCOUNT_SID>/messages" \
-  --data-binary @- <<'EOF'
-{
-  "whatsapp": {
-    "messages": [
-      {
-        "from": "+91XXXXXXXXXX",
-        "to": "+91YYYYYYYYYY",
-        "status_callback": "https://your-domain.com/whatsapp/webhook",
-        "custom_data": "bulk-valid",
-        "content": {
-          "recipient_type": "individual",
-          "type": "text",
-          "category": "utility",
-          "text": {
-            "body": "Your appointment moved to 3 PM."
+  -H "Content-Type: application/json" \
+  -d '{
+    "whatsapp": {
+      "messages": [
+        {
+          "from": "+91XXXXXXXXXX",
+          "to": "+91YYYYYYYYYY",
+          "status_callback": "https://your-domain.com/whatsapp/webhook",
+          "custom_data": "bulk-valid",
+          "content": {
+            "recipient_type": "individual",
+            "type": "text",
+            "category": "utility",
+            "text": { "body": "Your appointment moved to 3 PM." }
+          }
+        },
+        {
+          "from": "+91XXXXXXXXXX",
+          "to": "+91YYYYYYYYYY",
+          "status_callback": "https://your-domain.com/whatsapp/webhook",
+          "content": {
+            "recipient_type": "individual",
+            "type": "text",
+            "category": "marketing",
+            "text": { "body": "Big sale today!" }
           }
         }
-      },
-      {
-        "from": "+91XXXXXXXXXX",
-        "to": "+91YYYYYYYYYY",
-        "status_callback": "https://your-domain.com/whatsapp/webhook",
-        "content": {
-          "recipient_type": "individual",
-          "type": "text",
-          "category": "marketing",
-          "text": {
-            "body": "Big sale today!"
-          }
-        }
-      }
-    ]
-  }
-}
-EOF
+      ]
+    }
+  }'
 ```
 
 In this example, item 1 gets a `sid`. Item 2 returns error code 1002 because `marketing` is not a supported category.
@@ -233,6 +297,10 @@ POST /v2/accounts/{account_sid}/messages
 | `category` | String | No | `"utility"` or `"authentication"` (not case-sensitive). Omit for a standard session message. |
 | `text.body` | String | Yes | Message text. 1–1,024 characters. |
 | `text.preview_url` | Boolean | No | Must not be `true` for Direct Send. Use `false` or omit. |
+
+:::caution
+Do not put offers or discounts in a `utility` message. Meta can limit or block Direct Send for your WABA. Send promotions on approved marketing templates.
+:::
 
 ### Messages without category
 
