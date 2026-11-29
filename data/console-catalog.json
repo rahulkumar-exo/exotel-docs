@@ -104,14 +104,6 @@
           "cta": "developer.exotel.com"
         },
         {
-          "id": "whatsapp_groups",
-          "title": "WhatsApp Groups",
-          "description": "Create groups, invite participants, and send group messages.",
-          "icon": "users",
-          "url": "https://developer.exotel.com/docs/whatsapp-api/api-reference/groups",
-          "cta": "developer.exotel.com"
-        },
-        {
           "id": "exoml_flows",
           "title": "WhatsApp Flows",
           "description": "Build interactive, multi-screen experiences inside WhatsApp.",
