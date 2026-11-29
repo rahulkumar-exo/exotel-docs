@@ -134,7 +134,7 @@ Response: `{ "sid": "VE...", "status": "pending" }`
 
 **Check OTP**
 ```bash
-POST https://exoverify.exotel.com/v2/accounts/{account_sid}/verifications/sms/{verification_sid}/check
+POST https://exoverify.exotel.com/v2/accounts/{account_sid}/verifications/sms/{verification_sid}
 Authorization: Basic <base64(app_id:app_secret)>
 Content-Type: application/json
 
@@ -317,25 +317,7 @@ Content-Type: application/json
 **Integration pattern:** Campaigns are configured in the Exotel Engage dashboard (segment builder + drip sequence). Your backend drives them via two methods:
 
 **Method A — Event-triggered via API**
-Push a lifecycle event to the Campaigns API to enroll a user in a sequence:
-
-```bash
-POST https://api.in.exotel.com/v1/Accounts/{sid}/Campaigns/enroll
-Content-Type: application/json
-
-{
-  "campaign_id": "CMP_onboarding_day7",
-  "contacts": [
-    {
-      "phone": "+919876543210",
-      "custom_fields": {
-        "user_id": "u_12345",
-        "last_login": "2026-05-12"
-      }
-    }
-  ]
-}
-```
+Create a campaign with the target contacts via the [Campaigns API](/docs/campaigns/api-reference/create-campaign), using the `from` parameter to specify the contact numbers for this lifecycle event.
 
 **Method B — Segment sync**
 Sync your user segments to Exotel Contacts via the Contacts API. Campaigns read from these segments on schedule.
@@ -406,7 +388,7 @@ Session context (user ID, bot interaction summary) is passed as `custom_field` t
 
 **Ingest a call for analysis**
 ```bash
-POST https://cqa.exotel.com/cqa/api/v1/accounts/{account_id}/ingress/interactions
+POST https://cqa-console.in.exotel.com/cqa/api/v1/accounts/{account_id}/ingress/interactions
 X-API-Key: {cqa_api_key}
 Content-Type: application/json
 
