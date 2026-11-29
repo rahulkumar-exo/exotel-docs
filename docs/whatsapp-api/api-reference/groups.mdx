@@ -41,6 +41,7 @@ All group management requests use HTTP Basic Auth (`api_key` / `api_token`) and 
 | Group description | Up to 2,048 characters |
 | Invite recipients per invite request | 1–7 numbers |
 | Participants removed per request | 1–8 |
+| Invite `template.body_parameters` | Up to 20 |
 | Join requests approved/rejected per request | 1–100 |
 | Maximum participants per group | 8 (set by WhatsApp) |
 | List `limit` | 1–100 (default 25) |
@@ -184,12 +185,16 @@ POST /v2/accounts/{account_sid}/whatsapp/groups/{group_id}/invites
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `from` | Mandatory | Business WhatsApp number |
-| `to` | Mandatory | Array of recipient phone numbers (E.164) |
+| `from` | Mandatory | Business WhatsApp number (with or without leading `+`) |
+| `to` | Mandatory | Array of 1–7 recipient phone numbers in E.164. Each must start with `+`; numbers without it are rejected. |
 | `template.name` | Mandatory | Approved invite template name |
 | `template.language` | Mandatory | Template language code (e.g. `en`) |
-| `template.body_parameters` | Mandatory | Ordered body parameter values for the template |
-| `template.group_id_position` | Mandatory | 1-based position of the `group_id` parameter in the template |
+| `template.body_parameters` | Mandatory | Ordered body parameter values for the template. Up to 20. |
+| `template.group_id_position` | Mandatory | 1-based position of the `group_id` parameter in the template. Must be between 1 and the number of `body_parameters` + 1. |
+
+:::note
+`from` and `to` follow different rules. Exotel strips a leading `+` from `from`, but `to` must include it. The examples are correct as written; do not change one to match the other.
+:::
 
 ### Expected Response
 
@@ -328,7 +333,7 @@ DELETE /v2/accounts/{account_sid}/whatsapp/groups/{group_id}/participants
 | Field | Required | Description |
 |-------|----------|-------------|
 | `participants` | Mandatory | Array of participant objects |
-| `participants[].user` | Mandatory | Participant phone number (E.164) |
+| `participants[].user` | Mandatory | Participant phone number or WhatsApp user ID. Up to 8 participants per request. Exotel trims the value but does not check its format. |
 
 ### Expected Response
 
