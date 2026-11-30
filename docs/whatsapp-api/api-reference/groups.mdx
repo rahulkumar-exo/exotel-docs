@@ -166,7 +166,7 @@ Because create is asynchronous, callers often time out and retry. **Always send 
 If WhatsApp rejects the create outright, the create call itself returns an error and the group is stored as `FAILED`. A `PENDING` response means WhatsApp accepted the request, or did not answer in time; poll as below.
 
 :::note
-Poll **List Groups** (`status=PENDING` or `status=ACTIVE`) and match by `id` until the group is `ACTIVE` (then use `group_id`) or `FAILED` (stop and create again with a new `Idempotency-Key`). Do not call invite, invite-link, join-request, or send APIs that require `group_id` until the group is `ACTIVE`.
+Poll **List Groups** with `status=PENDING`, `status=ACTIVE` and `status=FAILED` (one status per call) and match by `id` until the group is `ACTIVE` (then use `group_id`) or `FAILED` (stop and create again with a new `Idempotency-Key`). Do not call invite, invite-link, join-request, or send APIs that require `group_id` until the group is `ACTIVE`.
 :::
 
 ## List Groups
