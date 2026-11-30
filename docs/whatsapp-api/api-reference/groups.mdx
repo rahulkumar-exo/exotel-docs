@@ -100,6 +100,31 @@ Because create is asynchronous, callers often time out and retry. **Always send 
 
 `group_id` and `invite_link` are not returned while the group is `PENDING`.
 
+```json
+{
+  "request_id": "a3f1c2d4e5b64f7a8b9c0d1e2f3a4b5c",
+  "method": "POST",
+  "http_code": 200,
+  "response": {
+    "code": 200,
+    "error_data": null,
+    "status": "success",
+    "data": {
+      "id": 1042,
+      "request_id": "<whatsapp_request_id>",
+      "subject": "Order updates",
+      "description": "Customer order notifications",
+      "join_approval_mode": "approval_required",
+      "status": "PENDING",
+      "phone_number_id": "<phone_number_id>",
+      "waba_id": "<waba_id>"
+    }
+  }
+}
+```
+
+If WhatsApp rejects the create outright, the create call itself returns an error and the group is stored as `FAILED`. A `PENDING` response means WhatsApp accepted the request, or did not answer in time; poll as below.
+
 :::note
 Poll **List Groups** (`status=PENDING` or `status=ACTIVE`) and match by `id` until the group is `ACTIVE` (then use `group_id`) or `FAILED` (stop and create again with a new `Idempotency-Key`). Do not call invite, invite-link, join-request, or send APIs that require `group_id` until the group is `ACTIVE`.
 :::
@@ -189,8 +214,8 @@ POST /v2/accounts/{account_sid}/whatsapp/groups/{group_id}/invites
 | `to` | Mandatory | Array of 1–7 recipient phone numbers in E.164. Each must start with `+`; numbers without it are rejected. |
 | `template.name` | Mandatory | Approved invite template name |
 | `template.language` | Mandatory | Template language code (e.g. `en`) |
-| `template.body_parameters` | Mandatory | Ordered body parameter values for the template. Up to 20. |
-| `template.group_id_position` | Mandatory | 1-based slot in the full template parameter list where Exotel injects the group invite link. `body_parameters` holds only your text substitutions. Must be between 1 and the number of `body_parameters` + 1. |
+| `template.body_parameters` | Optional | Your text substitutions for the template body, in order. Up to 20; values must not be empty. Omit when the template has no text parameters besides the group. |
+| `template.group_id_position` | Optional | 1-based position, among all body parameters, of the group parameter that Exotel adds. Exotel adds a `group_id` parameter there and WhatsApp renders it as the group invite link. Must be between 1 and the number of `body_parameters` + 1. **Default:** last (after all `body_parameters`), as in Meta's library invite templates. |
 
 :::note
 You may include or omit the leading `+` on `from`; Exotel normalizes it. Each `to` number must include the leading `+`.
@@ -462,9 +487,10 @@ POST /v2/accounts/{account_sid}/messages
 | `messages[].from` | Mandatory | Business WhatsApp number |
 | `messages[].to` | Mandatory | WhatsApp `group_id` |
 | `messages[].content.recipient_type` | Mandatory | Must be `group` |
-| `messages[].content.type` | Mandatory | `template` or `text` (interactive messages to a group are not supported) |
+| `messages[].content.type` | Mandatory | `template`, `text`, `image`, `video`, `audio`, `document` or `sticker`. `interactive`, `location`, `contacts` and `reaction` are not supported for groups. |
 | `messages[].content.template` | Conditional | Required when `type` is `template` |
 | `messages[].content.text.body` | Conditional | Required when `type` is `text` |
+| `messages[].content.<media type>` | Conditional | Media object (same as for individual messages) when `type` is `image`, `video`, `audio`, `document` or `sticker` |
 
 ### Invite via Messages API (alternative)
 
@@ -512,8 +538,38 @@ You can also send a group invite template through the Messages API with a `group
 | Per-message `1002` | Invalid content for groups (e.g. `interactive`), unknown / deleted `group_id`, or other validation failures |
 
 :::note
-Template messages can be sent anytime. Free-form text requires an open 24-hour window (a participant must have posted in the group). Status callbacks report a group-level `SENT`, then `DELIVERED` / `READ` per participant with `recipient_participant_id`.
+Template messages can be sent anytime. Free-form messages (text and media) require an open 24-hour window (a participant must have posted in the group).
 :::
+
+### Group Status Callbacks
+
+Status callbacks for a group send use the same format as individual messages, with these differences:
+
+- `to` is not present. `recipient_type` is `group` and `group_id` is the WhatsApp group.
+- `SENT` is reported once for the group, without participant fields.
+- `DELIVERED` and `READ` are reported per participant. `recipient_participant_id` is the participant's phone number and `recipient_participant_user_id` is the participant's WhatsApp user ID. WhatsApp can omit the phone number, so use `recipient_participant_user_id` to identify the participant.
+
+```json
+{
+  "whatsapp": {
+    "messages": [
+      {
+        "callback_type": "dlr",
+        "sid": "2FdiiEQUosckPhpZfuVwfjxiSlc16a4",
+        "recipient_type": "group",
+        "group_id": "<group_id>",
+        "recipient_participant_id": "919876543210",
+        "recipient_participant_user_id": "<participant_user_id>",
+        "exo_status_code": 30002,
+        "exo_detailed_status": "EX_MESSAGE_DELIVERED",
+        "description": "Message delivered",
+        "timestamp": "2026-11-30T10:30:05.000+05:30",
+        "custom_data": "Order12"
+      }
+    ]
+  }
+}
+```
 
 ## Code Examples
 
@@ -526,6 +582,7 @@ Template messages can be sent anytime. Free-form text requires an open 24-hour w
 curl -u '<api_key>:<api_token>' \
   -X POST "https://api.exotel.com/v2/accounts/<account_sid>/whatsapp/groups" \
   -H "Content-Type: application/json" \
+  -H "Idempotency-Key: order-updates-2026-11-30-001" \
   -d '{
     "from": "+919876500001",
     "subject": "Order updates",
@@ -550,7 +607,11 @@ payload = {
 response = requests.post(
     "https://api.exotel.com/v2/accounts/<account_sid>/whatsapp/groups",
     auth=("<api_key>", "<api_token>"),
-    headers={"Content-Type": "application/json"},
+    headers={
+        "Content-Type": "application/json",
+        # Reuse the same key when you retry this create.
+        "Idempotency-Key": "order-updates-2026-11-30-001",
+    },
     data=json.dumps(payload),
 )
 print(response.json())
@@ -578,6 +639,8 @@ const response = await fetch(url, {
   headers: {
     'Authorization': 'Basic ' + Buffer.from(`${apiKey}:${apiToken}`).toString('base64'),
     'Content-Type': 'application/json',
+    // Reuse the same key when you retry this create.
+    'Idempotency-Key': 'order-updates-2026-11-30-001',
   },
   body: JSON.stringify(payload),
 });
@@ -605,7 +668,11 @@ curl_setopt_array($curl, array(
   CURLOPT_RETURNTRANSFER => true,
   CURLOPT_POST => true,
   CURLOPT_POSTFIELDS => $payload,
-  CURLOPT_HTTPHEADER => array("Content-Type: application/json"),
+  CURLOPT_HTTPHEADER => array(
+    "Content-Type: application/json",
+    // Reuse the same key when you retry this create.
+    "Idempotency-Key: order-updates-2026-11-30-001"
+  ),
 ));
 
 $response = curl_exec($curl);
@@ -640,6 +707,8 @@ func main() {
     req, _ := http.NewRequest("POST", url, payload)
     req.SetBasicAuth("<api_key>", "<api_token>")
     req.Header.Add("Content-Type", "application/json")
+    // Reuse the same key when you retry this create.
+    req.Header.Add("Idempotency-Key", "order-updates-2026-11-30-001")
 
     res, _ := http.DefaultClient.Do(req)
     defer res.Body.Close()
