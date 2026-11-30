@@ -172,7 +172,7 @@ Exotel returns HTTP 202 and a `sid`. A 202 means Exotel queued the message — n
 ## Send an authentication message
 
 :::warning
-Authentication is in alpha at Meta. Confirm that Meta enrolled your WABA before you send. Otherwise the message fails with error 30018 on the callback.
+Authentication is in alpha at Meta. Confirm that Meta enrolled your WABA before you send. Otherwise Meta treats it as a session text, which fails with error 30018 if the recipient has not messaged you in the last 24 hours.
 :::
 
 Use the same request as utility, with two changes:
@@ -521,7 +521,7 @@ Exotel posts to `status_callback` for each status change. The payload includes `
 
 ### Rejected immediately (HTTP 400 or 207)
 
-Exotel does not queue the message and does not issue a `sid`. In bulk requests, Exotel returns HTTP 207 with an error for each failing item.
+Exotel does not queue the message and does not issue a `sid`. In bulk requests, Exotel returns HTTP 207 with an error for each failing item. A request with more than 100 messages is rejected as a whole with HTTP 400.
 
 | Code | Error message | Cause and resolution |
 |------|--------------|----------------------|
@@ -532,6 +532,7 @@ Exotel does not queue the message and does not issue a `sid`. In bulk requests, 
 | 1002 | `authentication Direct Send requires phone to` | Authentication message addressed by WhatsApp user ID. Set `to` to the recipient phone number. |
 | 1012 | `Direct Send body must be 1-1024 characters` | `text.body` is empty or longer than 1,024 characters. |
 | 1012 | `Direct Send body is required` | `text.body` is missing. |
+| 1012 | `Not more than 100 whatsapp messages are allowed in request` | More than 100 items in `whatsapp.messages`. Exotel rejects the whole request with HTTP 400. Split it into batches of 100 or fewer. |
 | HTTP 500 | `Could not verify the WhatsApp number for Direct Send, please retry` | Temporary error in Exotel while checking the `from` number. Retry the request. |
 
 ### Reported on the callback
@@ -541,7 +542,7 @@ Exotel accepts these messages (HTTP 202 with a `sid`). The failure arrives at yo
 | Code | Detailed status | Description | Cause and resolution |
 |------|----------------|-------------|----------------------|
 | 30006 | `EX_SETUP_ERROR` | "The 'category' value requires Direct Send, which isn't enabled for this account." | Meta has not enabled Direct Send for your WABA. Use an approved template, or request enablement from Meta. |
-| 30018 | `EX_REENGAGEMENT_ERROR` | "More than 24 hours passed" | For `category: "authentication"`: your WABA is not in the Meta authentication alpha. Meta ignores the category and treats the message as a session text, which requires an active 24-hour window. |
+| 30018 | `EX_REENGAGEMENT_ERROR` | "More than 24 hours passed" | For `category: "authentication"`: your WABA is not enrolled in Meta's authentication Direct Send alpha, so Meta ignores the category and treats the message as a normal session text. Session texts need an open 24-hour window, so the message fails with 30018 if the recipient hasn't messaged you in the last 24 hours. If the window is open, it is delivered as a session message. Ask Meta to enroll the WABA in the alpha, or send an approved authentication template. |
 | 30022 | `EX_TEMPLATE_ERROR` | Generated template paused by Meta | Meta paused the auto-generated template due to quality or policy signals. Check WABA health and message content, then retry. |
 | 30008 | `EX_RATE_LIMIT_HIT` | "Spam Rate of number breached" | Meta rate-limited the number for spam (Meta error 131048). Remove offers from utility text. Send promotions on approved marketing templates. |
 
@@ -552,7 +553,7 @@ Exotel accepts these messages (HTTP 202 with a `sid`). The failure arrives at yo
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | Exotel returns 202 but message does not arrive | A 202 means Exotel queued the message; a failure can still arrive on the callback. | Read the callback for the `sid`. Use the error code tables above. |
-| Authentication message fails with 30018 | WABA is not in the Meta authentication alpha. | Ask Meta to enrol your WABA, or send an approved authentication template. |
+| Authentication message fails with 30018 | WABA is not in the Meta authentication alpha, and no 24-hour window is open. | Ask Meta to enroll your WABA, or send an approved authentication template. |
 | Utility messages fail with 30008 or 30022 | Meta flagged the content or traffic as marketing, or paused the generated template. | Remove offers from utility messages. Send promotions on approved marketing templates. |
 | A template message fails with 1002 | The request includes `content.category`. | Remove `content.category` from template messages. |
 | Exotel returns HTTP 500 | Temporary error in Exotel. | Retry the request. |
