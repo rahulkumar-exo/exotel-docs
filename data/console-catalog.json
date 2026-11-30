@@ -90,7 +90,7 @@
         {
           "id": "api_reference",
           "title": "API Reference",
-          "description": "Send text, media, templates, and interactive WhatsApp messages.",
+          "description": "Send text, media, templates, interactive WhatsApp messages, and manage groups.",
           "icon": "book",
           "url": "https://developer.exotel.com/docs/whatsapp-api/overview",
           "cta": "developer.exotel.com"

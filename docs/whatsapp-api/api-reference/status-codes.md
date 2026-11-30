@@ -3,7 +3,7 @@ id: status-codes
 title: WhatsApp Status Codes
 description: Reference guide for Exotel WhatsApp API delivery status codes and error codes returned via the status callback webhook.
 sidebar_label: Status Codes
-sidebar_position: 4
+sidebar_position: 7
 ---
 
 # WhatsApp Status Codes
@@ -60,6 +60,7 @@ Delivery status codes returned in the `exo_status_code` field of the [status cal
 | 30039 | `EX_INVALID_HEADER`           | Failed — invalid header structure |
 | 30040 | `EX_MISSING_COMPLIANCE`       | Failed — compliance information missing |
 | 30041 | `EX_CHAR_POLICY_VIOLATION`    | Failed — character policy violated |
+| 30043 | `EX_RESTRICTED_BY_META`       | Failed — restricted by WhatsApp (for example, the group is suspended for policy violations) |
 
 ## HTTP Status Codes
 
