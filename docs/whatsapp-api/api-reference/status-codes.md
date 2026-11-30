@@ -60,6 +60,7 @@ Delivery status codes returned in the `exo_status_code` field of the [status cal
 | 30039 | `EX_INVALID_HEADER`           | Failed — invalid header structure |
 | 30040 | `EX_MISSING_COMPLIANCE`       | Failed — compliance information missing |
 | 30041 | `EX_CHAR_POLICY_VIOLATION`    | Failed — character policy violated |
+| 30043 | `EX_RESTRICTED_BY_META`       | Failed — restricted by WhatsApp (for example, the group is suspended for policy violations) |
 
 ## HTTP Status Codes
 
