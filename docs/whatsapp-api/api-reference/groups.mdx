@@ -43,7 +43,7 @@ All group management requests use HTTP Basic Auth (`api_key` / `api_token`) and 
 | Participants removed per request | 1–8 |
 | Invite `template.body_parameters` | Up to 20 |
 | Join requests approved/rejected per request | 1–100 |
-| Maximum participants per group | 8 (set by WhatsApp) |
+| Maximum participants per group | 8 (set by WhatsApp; see [Meta Groups API](https://developers.facebook.com/documentation/business-messaging/whatsapp/groups/)) |
 | List `limit` | 1–100 (default 25) |
 
 ## Create Group
@@ -190,10 +190,10 @@ POST /v2/accounts/{account_sid}/whatsapp/groups/{group_id}/invites
 | `template.name` | Mandatory | Approved invite template name |
 | `template.language` | Mandatory | Template language code (e.g. `en`) |
 | `template.body_parameters` | Mandatory | Ordered body parameter values for the template. Up to 20. |
-| `template.group_id_position` | Mandatory | 1-based position of the `group_id` parameter in the template. Must be between 1 and the number of `body_parameters` + 1. |
+| `template.group_id_position` | Mandatory | 1-based slot in the full template parameter list where Exotel injects the group invite link. `body_parameters` holds only your text substitutions. Must be between 1 and the number of `body_parameters` + 1. |
 
 :::note
-`from` and `to` follow different rules. Exotel strips a leading `+` from `from`, but `to` must include it. The examples are correct as written; do not change one to match the other.
+You may include or omit the leading `+` on `from`; Exotel normalizes it. Each `to` number must include the leading `+`.
 :::
 
 ### Expected Response
@@ -623,7 +623,7 @@ package main
 
 import (
     "fmt"
-    "io/ioutil"
+    "io"
     "net/http"
     "strings"
 )
@@ -644,7 +644,7 @@ func main() {
     res, _ := http.DefaultClient.Do(req)
     defer res.Body.Close()
 
-    body, _ := ioutil.ReadAll(res.Body)
+    body, _ := io.ReadAll(res.Body)
     fmt.Println(string(body))
 }
 ```
