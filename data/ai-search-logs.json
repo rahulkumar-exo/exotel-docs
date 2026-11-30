@@ -28746,5 +28746,39 @@
       }
     ],
     "answer_length": 176
+  },
+  {
+    "timestamp": "2026-11-30T06:09:55.196Z",
+    "response_id": "8ecc6c6a-91f7-49ea-b645-5c4085f234e2",
+    "question": "how do I connect my bot over websocket",
+    "question_length": 38,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 4081,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "AgentStream",
+        "product": "agentstream",
+        "url": "/docs/agentstream/overview"
+      },
+      {
+        "title": "Connect Voice AI with Flow",
+        "product": "agentstream",
+        "url": "/docs/agentstream/connect-voice-ai-flow"
+      },
+      {
+        "title": "Connect Voice AI API",
+        "product": "agentstream",
+        "url": "/docs/agentstream/connect-voice-ai"
+      },
+      {
+        "title": "Connect Applet Guide",
+        "product": "app-bazaar",
+        "url": "/docs/app-bazaar/connect-applet-guide"
+      }
+    ],
+    "answer_length": 1637
   }
 ]
