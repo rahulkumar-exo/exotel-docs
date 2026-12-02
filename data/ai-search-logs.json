@@ -30000,5 +30000,39 @@
       }
     ],
     "answer_length": 1001
+  },
+  {
+    "timestamp": "2026-12-02T11:47:06.732Z",
+    "response_id": "9d97e452-6037-4c86-877b-f8a21bf236bf",
+    "question": "where will i get campaign id?",
+    "question_length": 29,
+    "has_history": true,
+    "history_length": 2,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1160,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Get Campaign Details",
+        "product": "sms-campaigns",
+        "url": "/docs/sms-campaigns/api-reference/campaign-details"
+      },
+      {
+        "title": "Manage Campaign",
+        "product": "Call Campaigns",
+        "url": "/docs/campaigns/api-reference/manage-campaign"
+      },
+      {
+        "title": "Get Campaign Leads",
+        "product": "contact-center",
+        "url": "/docs/contact-center/api-reference/get-campaign-leads"
+      },
+      {
+        "title": "Get Campaign Leads",
+        "product": "contact-center",
+        "url": "/docs/contact-center/api-reference/get-campaign-leads"
+      }
+    ],
+    "answer_length": 1047
   }
 ]
