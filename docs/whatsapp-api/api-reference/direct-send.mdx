@@ -519,7 +519,7 @@ Exotel posts to `status_callback` for each status change. The payload includes `
 
 ## Error reference
 
-### Rejected immediately (HTTP 400 or 207)
+### Rejected immediately (HTTP 400, 500 or 207)
 
 Exotel does not queue the message and does not issue a `sid`. In bulk requests, Exotel returns HTTP 207 with an error for each failing item. A request with more than 100 messages is rejected as a whole with HTTP 400.
 
@@ -533,7 +533,7 @@ Exotel does not queue the message and does not issue a `sid`. In bulk requests, 
 | 1012 | `Direct Send body must be 1-1024 characters` | `text.body` is empty or longer than 1,024 characters. |
 | 1012 | `Direct Send body is required` | `text.body` is missing. |
 | 1012 | `Not more than 100 whatsapp messages are allowed in request` | More than 100 items in `whatsapp.messages`. Exotel rejects the whole request with HTTP 400. Split it into batches of 100 or fewer. |
-| HTTP 500 | `Could not verify the WhatsApp number for Direct Send, please retry` | Temporary error in Exotel while checking the `from` number. Retry the request. |
+| 1004 | `Could not verify the WhatsApp number for Direct Send, please retry` | HTTP 500. Temporary error in Exotel while checking the `from` number. It is safe to retry the request. |
 
 ### Reported on the callback
 
