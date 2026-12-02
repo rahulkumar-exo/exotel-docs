@@ -29966,5 +29966,39 @@
     ],
     "answer_length": 958,
     "cache_hit": true
+  },
+  {
+    "timestamp": "2026-12-02T11:46:23.977Z",
+    "response_id": "23ad5373-6d01-42aa-bfd3-dc51b519a178",
+    "question": "what curl req should i add if i dont have call sid and i want to fetch all calss",
+    "question_length": 80,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 2261,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Connect Two Numbers",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/api-reference/connect-two-numbers"
+      },
+      {
+        "title": "Call Details",
+        "product": "contact-center",
+        "url": "/docs/contact-center/api-reference/call-details"
+      },
+      {
+        "title": "Call Logs",
+        "product": "reporting",
+        "url": "/docs/reporting/call-logs"
+      },
+      {
+        "title": "Program Incoming Call",
+        "product": "voice-v1",
+        "url": "/docs/voice-v1/api-reference/incoming-call"
+      }
+    ],
+    "answer_length": 1001
   }
 ]
