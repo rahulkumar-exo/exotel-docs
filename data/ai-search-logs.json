@@ -30379,5 +30379,39 @@
     ],
     "answer_length": 1516,
     "cache_hit": true
+  },
+  {
+    "timestamp": "2026-12-03T07:17:02.984Z",
+    "response_id": "5a5ba008-515e-4d73-8478-2f8a13429ed1",
+    "question": "call masking api",
+    "question_length": 16,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 984,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Connect Two Numbers",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/api-reference/connect-two-numbers"
+      },
+      {
+        "title": "Call Details",
+        "product": "contact-center",
+        "url": "/docs/contact-center/api-reference/call-details"
+      },
+      {
+        "title": "Call Logs",
+        "product": "reporting",
+        "url": "/docs/reporting/call-logs"
+      },
+      {
+        "title": "Call Details",
+        "product": "Voice API",
+        "url": "/docs/voice-api/api-reference/call-details"
+      }
+    ],
+    "answer_length": 552
   }
 ]
