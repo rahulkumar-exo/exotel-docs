@@ -30620,5 +30620,39 @@
     ],
     "answer_length": 677,
     "cache_hit": true
+  },
+  {
+    "timestamp": "2026-12-03T10:02:50.125Z",
+    "response_id": "1643f1d1-5fed-4b01-834f-c13b669b133b",
+    "question": "if i dont want the exotel to store recording anywhere even me how to stop storing the recordings",
+    "question_length": 96,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1046,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Adding Secure Recording Component in Exotel's SFDC Connector",
+        "product": "integrations",
+        "url": "/docs/integrations/salesforce-secure-recording"
+      },
+      {
+        "title": "Manage VN Allocations",
+        "product": "lead-assist-greenvn",
+        "url": "/docs/lead-assist-greenvn/api-reference/manage-allocations"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      }
+    ],
+    "answer_length": 344
   }
 ]
