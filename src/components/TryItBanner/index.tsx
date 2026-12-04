@@ -4,6 +4,7 @@ import styles from './styles.module.css';
 interface TryItBannerProps {
   method: 'GET' | 'POST' | 'PUT' | 'DELETE';
   endpoint: string;
+  showButton?: boolean;
 }
 
 function findNextConsole(banner: Element): HTMLElement | undefined {
@@ -19,7 +20,7 @@ function findNextConsole(banner: Element): HTMLElement | undefined {
   );
 }
 
-export default function TryItBanner({ method, endpoint }: TryItBannerProps) {
+export default function TryItBanner({ method, endpoint, showButton = true }: TryItBannerProps) {
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     const banner =
       event.currentTarget.closest('[data-try-it-banner]') ?? event.currentTarget;
@@ -40,9 +41,11 @@ export default function TryItBanner({ method, endpoint }: TryItBannerProps) {
         <span className={styles.methodBadge} data-method={method}>{method}</span>
         <code className={styles.endpoint}>{endpoint}</code>
       </div>
-      <button className={styles.tryBtn} onClick={handleClick}>
-        ▶ Try it live
-      </button>
+      {showButton && (
+        <button className={styles.tryBtn} onClick={handleClick}>
+          ▶ Try it live
+        </button>
+      )}
     </div>
   );
 }
