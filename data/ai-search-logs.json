@@ -31761,5 +31761,39 @@
       }
     ],
     "answer_length": 176
+  },
+  {
+    "timestamp": "2026-12-05T06:31:25.503Z",
+    "response_id": "00af1221-06da-4b51-ae52-41e91c1d1152",
+    "question": "What’s the use of WhatsApp api especially group apis",
+    "question_length": 52,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 7971,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "WhatsApp Groups",
+        "product": "WhatsApp API",
+        "url": "/docs/whatsapp-api/api-reference/groups"
+      },
+      {
+        "title": "WhatsApp Groups",
+        "product": "WhatsApp API",
+        "url": "/docs/whatsapp-api/api-reference/groups"
+      },
+      {
+        "title": "WhatsApp Groups",
+        "product": "WhatsApp API",
+        "url": "/docs/whatsapp-api/api-reference/groups"
+      },
+      {
+        "title": "API",
+        "product": "chatbot",
+        "url": "/docs/chatbot/api"
+      }
+    ],
+    "answer_length": 1621
   }
 ]
