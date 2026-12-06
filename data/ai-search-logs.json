@@ -32035,5 +32035,39 @@
       }
     ],
     "answer_length": 1266
+  },
+  {
+    "timestamp": "2026-12-06T08:07:37.583Z",
+    "response_id": "cc17ea4f-64ce-4aae-9b34-cee0da445926",
+    "question": "i have my custom crm and want to use with it",
+    "question_length": 44,
+    "has_history": true,
+    "history_length": 2,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1594,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Exotel Integration with Zoho CRM (PSTN & VoIP)",
+        "product": "integrations",
+        "url": "/docs/integrations/zoho-crm"
+      },
+      {
+        "title": "Integrations",
+        "product": "integrations",
+        "url": "/docs/integrations/overview"
+      },
+      {
+        "title": "Use Cases & Implementation Guides",
+        "product": "use-cases",
+        "url": "/docs/use-cases/overview"
+      },
+      {
+        "title": "Exotel Integration with Zoho CRM (PSTN & VoIP)",
+        "product": "integrations",
+        "url": "/docs/integrations/zoho-crm"
+      }
+    ],
+    "answer_length": 1357
   }
 ]
