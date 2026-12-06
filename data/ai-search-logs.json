@@ -32001,5 +32001,39 @@
     ],
     "answer_length": 444,
     "cache_hit": true
+  },
+  {
+    "timestamp": "2026-12-06T08:06:43.925Z",
+    "response_id": "c86ae31e-9bae-4f62-8e7c-df9f5d0884f2",
+    "question": "how can i integrate the exotel to my CRM for call logging and , tracking and reporting purpose.",
+    "question_length": 95,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1570,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Manage VN Allocations",
+        "product": "lead-assist-greenvn",
+        "url": "/docs/lead-assist-greenvn/api-reference/manage-allocations"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "IP-PSTN Intermix - Customer Onboarding and WebRTC SDK Integration",
+        "product": "integrations",
+        "url": "/docs/integrations/webrtc-sdk"
+      },
+      {
+        "title": "Connect Two Numbers",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/api-reference/connect-two-numbers"
+      }
+    ],
+    "answer_length": 1266
   }
 ]
