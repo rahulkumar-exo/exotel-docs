@@ -256,7 +256,85 @@
     { "source": "/docs/whatsapp-support/overview", "destination": "/docs/whatsapp-support/whatsapp-overview", "permanent": true },
     { "source": "/docs/exoverify/overview", "destination": "/docs/exoverify-api/overview", "permanent": true },
     { "source": "/docs/call-campaigns/overview", "destination": "/docs/campaigns/overview", "permanent": true },
-    { "source": "/docs/sms-support/send-sms", "destination": "/docs/sms-support/how-to-send-sms", "permanent": true }
+    { "source": "/docs/sms-support/send-sms", "destination": "/docs/sms-support/how-to-send-sms", "permanent": true },
+
+    { "source": "/faq/:path*", "destination": "/docs/faqs/overview", "permanent": true },
+    { "source": "/faqresult", "destination": "/docs/faqs/overview", "permanent": true },
+    { "source": "/faqresult/:path*", "destination": "/docs/faqs/overview", "permanent": true },
+    { "source": "/searchresult", "destination": "/", "permanent": true },
+    { "source": "/uncategorized/:path*", "destination": "/docs/getting-started/overview", "permanent": true },
+    { "source": "/docs", "destination": "/docs/getting-started/overview", "permanent": true },
+    { "source": "/docs/billing/:path*", "destination": "/docs/getting-started/overview", "permanent": true },
+    { "source": "/docs/reporting/scheduled-reports", "destination": "/docs/reporting/overview", "permanent": true },
+    { "source": "/api/:path*/feed", "destination": "/docs/getting-started/overview", "permanent": true },
+
+    { "source": "/api/voicelogs-api", "destination": "/docs/voice-v1/api-reference/call-details", "permanent": true },
+    { "source": "/api/outgoing-call-to-connect-two-numbers", "destination": "/docs/voice-v1/api-reference/connect-two-numbers", "permanent": true },
+    { "source": "/api/call-details", "destination": "/docs/voice-v1/api-reference/call-details", "permanent": true },
+    { "source": "/api/call-details-beta", "destination": "/docs/voice-v1/api-reference/call-details", "permanent": true },
+    { "source": "/api/events-call-backs-2", "destination": "/docs/voice-v1/api-reference/status-callback", "permanent": true },
+    { "source": "/api/statuscallback", "destination": "/docs/voice-v1/api-reference/status-callback", "permanent": true },
+    { "source": "/api/get-leg", "destination": "/docs/voice-v1/api-reference/call-details", "permanent": true },
+    { "source": "/api/number-metadata", "destination": "/docs/voice-v1/api-reference/number-metadata", "permanent": true },
+    { "source": "/api/assign-number-to-a-flow", "destination": "/docs/voice-v1/api-reference/connect-to-flow", "permanent": true },
+    { "source": "/api/applet-test", "destination": "/docs/voice-v1/applets/connect", "permanent": true },
+
+    { "source": "/api/get-user-details", "destination": "/docs/users/overview", "permanent": true },
+    { "source": "/api/update-device", "destination": "/docs/users/overview", "permanent": true },
+    { "source": "/api/get-user-devices-details-private-beta", "destination": "/docs/users/overview", "permanent": true },
+    { "source": "/api/delete-user-api", "destination": "/docs/users/overview", "permanent": true },
+    { "source": "/api/get-assigned-users", "destination": "/docs/users/overview", "permanent": true },
+    { "source": "/api/create-new-customer-for-applications", "destination": "/docs/users/overview", "permanent": true },
+    { "source": "/api/update-user-device-private-beta", "destination": "/docs/users/overview", "permanent": true },
+    { "source": "/api/update-user-device-private-beta-2", "destination": "/docs/users/overview", "permanent": true },
+
+    { "source": "/api/send-whatsapp-payment-message-api", "destination": "/docs/whatsapp-api/api-reference/send-message", "permanent": true },
+    { "source": "/api/send-bulk-whatsapp-messages-api", "destination": "/docs/whatsapp-api/api-reference/bulk-messages", "permanent": true },
+    { "source": "/api/receive-messages", "destination": "/docs/whatsapp-api/api-reference/receive-messages", "permanent": true },
+    { "source": "/api/receive-whatsapp-flow-messages", "destination": "/docs/whatsapp-api/api-reference/flows", "permanent": true },
+    { "source": "/api/send-whatsapp-messages-with-flows-api", "destination": "/docs/whatsapp-api/api-reference/flows", "permanent": true },
+    { "source": "/api/get-whatsapp-templates", "destination": "/docs/whatsapp-api/api-reference/templates", "permanent": true },
+    { "source": "/api/whatsapp-template-management-apis", "destination": "/docs/whatsapp-api/api-reference/templates", "permanent": true },
+    { "source": "/api/whatsapp-on-premises-apis", "destination": "/docs/whatsapp-api/overview", "permanent": true },
+    { "source": "/api/whatsapp-onboarding-apis", "destination": "/docs/whatsapp-api/onboarding/overview", "permanent": true },
+
+    { "source": "/api/ccm-get-user-details-beta", "destination": "/docs/contact-center/overview", "permanent": true },
+    { "source": "/api/delete-a-contact", "destination": "/docs/contact-center/overview", "permanent": true },
+
+    { "source": "/api/campaigns-contacts", "destination": "/docs/campaigns-contacts/overview", "permanent": true },
+    { "source": "/api/campaigns-lists", "destination": "/docs/campaign-lists/overview", "permanent": true },
+    { "source": "/api/update-campaign", "destination": "/docs/campaigns/overview", "permanent": true },
+    { "source": "/api/update-campaign-details", "destination": "/docs/campaigns/overview", "permanent": true },
+    { "source": "/api/get-campaign-details", "destination": "/docs/campaigns/overview", "permanent": true },
+    { "source": "/api/campaigns-apis", "destination": "/docs/campaigns/overview", "permanent": true },
+    { "source": "/api/get-all-leads-in-campaign", "destination": "/docs/campaigns/overview", "permanent": true },
+
+    { "source": "/api/send-bulk-sms-with-dynamic-content", "destination": "/docs/sms-api/api-reference/bulk-sms", "permanent": true },
+    { "source": "/api/sms-details", "destination": "/docs/sms-api/api-reference/sms-details", "permanent": true },
+
+    { "source": "/api/notp", "destination": "/docs/exoverify-api/overview", "permanent": true },
+    { "source": "/api/start-sms-otp-verification", "destination": "/docs/exoverify-api/overview", "permanent": true },
+
+    { "source": "/api/exovoiceanalyze", "destination": "/docs/gen-ai/api-reference/exovoice-analyze", "permanent": true },
+
+    { "source": "/api/exophone-details", "destination": "/docs/exophones/overview", "permanent": true },
+    { "source": "/api/get-details-of-an-exophone", "destination": "/docs/exophones/overview", "permanent": true },
+
+    { "source": "/api/heartbeat-webhook", "destination": "/docs/heartbeat/overview", "permanent": true },
+
+    { "source": "/api/shorten-url-details", "destination": "/docs/url-shortening/overview", "permanent": true },
+
+    { "source": "/api/get-bulk-allocation-details", "destination": "/docs/lead-assist/overview", "permanent": true },
+    { "source": "/api/get-details-of-an-allocation", "destination": "/docs/lead-assist/overview", "permanent": true },
+
+    { "source": "/api/agent-stream", "destination": "/docs/agentstream/overview", "permanent": true },
+
+    { "source": "/api/receive-rcs-incoming-message", "destination": "/docs/rcs-omnichannel/overview", "permanent": true },
+    { "source": "/api/rcs", "destination": "/docs/rcs-omnichannel/overview", "permanent": true },
+
+    { "source": "/api/create-and-update-user-sip-password", "destination": "/docs/sip-trunking/overview", "permanent": true },
+    { "source": "/api/create-and-update-user-sip-password-2", "destination": "/docs/sip-trunking/overview", "permanent": true },
+    { "source": "/api/trunk-settings-set-trunk-alias", "destination": "/docs/sip-trunking/overview", "permanent": true }
   ],
   "headers": [
     {
