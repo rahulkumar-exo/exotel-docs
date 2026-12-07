@@ -32558,5 +32558,39 @@
       }
     ],
     "answer_length": 1774
+  },
+  {
+    "timestamp": "2026-12-07T14:01:14.869Z",
+    "response_id": "9f0bfa2e-5695-476c-a652-4646632f2fb6",
+    "question": "I am receiving custom parameters in the voicebot applet (bidirectional) socket connection, can they be dynamic (i send in the Connect Voice AI with Flow API call) or are they static per flow ?",
+    "question_length": 192,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 2777,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Manage VN Allocations",
+        "product": "lead-assist-greenvn",
+        "url": "/docs/lead-assist-greenvn/api-reference/manage-allocations"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "API",
+        "product": "chatbot",
+        "url": "/docs/chatbot/api"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      }
+    ],
+    "answer_length": 494
   }
 ]
