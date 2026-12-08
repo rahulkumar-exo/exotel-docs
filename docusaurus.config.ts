@@ -213,6 +213,7 @@ const config: Config = {
             { type: 'docSidebar', sidebarId: 'leadAssistSettingsSidebar', label: 'Settings' },
             { type: 'html', value: '<span class="dropdown-separator"></span>' },
             { type: 'html', value: '<span class="dropdown-section-label">SDKs & Integrations</span>' },
+            { type: 'docSidebar', sidebarId: 'cliSidebar', label: 'Exotel CLI' },
             { type: 'docSidebar', sidebarId: 'mcpServerSidebar', label: 'MCP Server' },
             { type: 'docSidebar', sidebarId: 'ipPstnWebrtcSidebar', label: 'WebRTC SDK' },
             { type: 'docSidebar', sidebarId: 'integrationsSidebar', label: 'Integrations' },
@@ -245,6 +246,8 @@ const config: Config = {
             { type: 'doc', docId: 'references/changelog', label: 'Changelog' },
           ],
         },
+        // ── CLI ──
+        { type: 'docSidebar', sidebarId: 'cliSidebar', label: 'CLI', position: 'left' },
         // ── Right side ──
         {
           href: 'https://my.exotel.com/auth/register',

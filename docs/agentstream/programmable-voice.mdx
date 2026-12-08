@@ -1,7 +1,7 @@
 ---
 id: programmable-voice
 title: Programmable Voice APIs with AgentStream
-description: Control AgentStream streams with ExoML Legs — per-call stream URLs, parallel greetings, and gRPC events.
+description: "Put a voice bot on a call with the Legs API and ExoML: create a leg, wait for leg_answered, then send StartStream (and an optional greeting) to the leg's actions endpoint."
 sidebar_label: Programmable Voice (ExoML)
 slug: /agentstream/programmable-voice
 sidebar_position: 6
@@ -13,21 +13,44 @@ import RegionalUrls from '@site/src/components/RegionalUrls';
 
 # Programmable Voice APIs with AgentStream
 
-Full runtime control via Legs API — per-call stream URLs, dynamic routing, and greeting + stream in parallel.
+Full runtime control of a call from your own server, with no App Bazaar flow: you dial (or answer) a **leg**, Exotel tells your event endpoint what happens on it, and you reply with **ExoML** actions such as `<StartStream>` (connect the caller to your bot over WebSocket), `<Say>` or `<StartPlay>` (a short greeting while the bot connects).
 
-Works for **outbound** (`POST /legs`) and **inbound** (Exophone attached to a gRPC endpoint). See [What to use when](./what-to-use-when).
+Works for **outbound** (`POST /legs`) and **inbound** (an ExoPhone attached to your event endpoint). See [What to use when](./what-to-use-when).
+
+:::info Before you start
+- **Legs (LP) must be enabled on your account.** Ask Exotel support for an LP-enabled API key and an LP ExoPhone. Without them you get `401` code `1010` (key without Legs access) or `503` code `1012` (number without a route).
+- **An event endpoint** that Exotel can reach: an HTTPS URL or a gRPC endpoint (`grpc://host:port`). Exotel sends `leg_ringing`, `leg_answered`, `leg_terminated` and other events to it. For HTTPS, see [Implementing your HTTPS event endpoint](https://docs.exotel.com/voice-apis/implementing-your-https-event-endpoint-for-real-time-call-events).
+- **A bot WebSocket URL** (`wss://`) that speaks the [AgentStream WebSocket protocol](./websocket-protocol).
+:::
 
 ## Authentication
 
-HTTP Basic Auth — API Key as username, API Token as password.  
+HTTP Basic Auth: API key as the username, API token as the password.
 `Content-Type: application/json`
 
-**Base URL:** `https://cpaas-api.in.exotel.com/v2/accounts/{account_sid}`  
-(Singapore: `cpaas-api.exotel.com`)
+**Base URL:** `https://cpaas-api.in.exotel.com/v2/accounts/{account_sid}`
+
+## How it fits together
+
+| Step | You | Exotel |
+|------|-----|--------|
+| 1 | `POST /legs` to dial the customer | Returns `202` with the `leg_sid`, then rings the number |
+| 2 | | Posts `leg_ringing`, then `leg_answered` to your event endpoint |
+| 3 | On `leg_answered`: `POST /legs/{leg_sid}/actions` with `<StartStream>` (and optionally `<Say>`) | Connects the call audio to your bot |
+| 4 | Your bot talks to the caller over the WebSocket | Posts `leg_terminated` when the call ends |
+
+:::warning Every action is ExoML on one endpoint
+All leg actions go to **`POST /v2/accounts/{account_sid}/legs/{leg_sid}/actions`** with a body of `{"exoml": "<Flow>…</Flow>"}`.
+There are no per-action endpoints such as `/actions/start_stream`, `/actions/start_say`, `/actions/start_play`, `/actions/stop_say` or `/actions/stop_play`: those URLs return `404` code `1000`.
+:::
+
+:::warning Act only after `leg_answered`
+Send actions only after your event endpoint receives `leg_answered`. Actions sent while the phone is still ringing fail (`400` code `1013`, `500` code `1004`) or are accepted and then have no effect, which shows up as a silent call.
+:::
 
 ---
 
-## Create leg (dial)
+## Step 1: Create leg (dial)
 
 <TryItBanner method="POST" endpoint="/v2/accounts/{account_sid}/legs" />
 
@@ -37,10 +60,13 @@ HTTP Basic Auth — API Key as username, API Token as password.
 
 | Parameter | Required | Type | Description |
 |-----------|----------|------|-------------|
-| `contact_uri` | Yes | String | Number to dial (E.164) |
-| `exophone` | Yes | String | Your ExoPhone |
-| `leg_event_endpoint` | Yes | String | gRPC endpoint for leg events |
-| `timeout` | No | Integer | Ring timeout in seconds |
+| `contact_uri` | Yes | String | Number to dial (E.164, e.g. `+919876543210`) or a SIP URI |
+| `exophone` | Yes | String | Your LP-enabled ExoPhone (caller ID) |
+| `leg_event_endpoint` | Yes | String | Your event endpoint: an HTTPS URL, e.g. `https://your-server.example.com/exotel/events`, or a gRPC endpoint, `grpc://host:port` |
+| `timeout` | No | Integer | Seconds to wait for the call to connect (default 30) |
+| `custom_param` | No | String | Your own value, returned in every event for this leg |
+
+Full parameter list: [Create a Leg](/docs/legs/api-reference/create-leg).
 
 ### Example request
 
@@ -50,11 +76,36 @@ curl -u '<api_key>:<api_token>' -X POST \
   -H 'Content-Type: application/json' \
   -d '{
     "contact_uri": "+919876543210",
-    "exophone": "08047491899",
-    "leg_event_endpoint": "grpc://your-event-server.example.com",
+    "exophone": "<your_lp_exophone>",
+    "leg_event_endpoint": "https://your-server.example.com/exotel/events",
     "timeout": 30
   }'
 ```
+
+### Example response (`202 Accepted`)
+
+```json
+{
+  "request_id": "c237e6bce8404a268c83373729705362",
+  "method": "POST",
+  "http_code": 202,
+  "response": {
+    "error_data": null,
+    "data": {
+      "leg_sid": "3LjuBvpJrF6OH8TpWjCGdVz92Mb00000",
+      "created_at": "2026-11-06 15:41:05.561305871 +0000 UTC",
+      "account_sid": "<account_sid>",
+      "contact_uri": "+919876543210",
+      "network_type": "pstn",
+      "exophone": "<your_lp_exophone>",
+      "custom_param": null,
+      "leg_event_endpoint": "https://your-server.example.com/exotel/events"
+    }
+  }
+}
+```
+
+`202` means the call was queued, not answered. Wait for `leg_answered` on your event endpoint before sending any action.
 
 ### Try It
 
@@ -65,129 +116,132 @@ curl -u '<api_key>:<api_token>' -X POST \
   host="cpaas"
   params={[
     { name: 'contact_uri', required: true, type: 'string', description: 'Number to dial (E.164)', placeholder: '+919876543210' },
-    { name: 'exophone', required: true, type: 'string', description: 'Your ExoPhone', placeholder: '08047491899' },
-    { name: 'leg_event_endpoint', required: true, type: 'string', description: 'gRPC endpoint for leg events', placeholder: 'grpc://your-event-server.example.com' },
-    { name: 'timeout', required: false, type: 'number', description: 'Ring timeout in seconds', placeholder: '30' },
+    { name: 'exophone', required: true, type: 'string', description: 'Your LP-enabled ExoPhone', placeholder: '0XXXXXXXXXX' },
+    { name: 'leg_event_endpoint', required: true, type: 'string', description: 'Your HTTPS or gRPC (grpc://host:port) event endpoint', placeholder: 'https://your-server.example.com/exotel/events' },
+    { name: 'timeout', required: false, type: 'number', description: 'Seconds to wait for the call to connect', placeholder: '30' },
   ]}
 />
 
-Exotel emits: `leg_connecting` → `leg_ringing` → `leg_answered`
-
 ---
 
-## Start stream
+## Step 2: Start the stream (on `leg_answered`)
 
-<TryItBanner method="POST" endpoint="/v2/accounts/{account_sid}/legs/{leg_sid}/actions/start_stream" />
+<TryItBanner method="POST" endpoint="/v2/accounts/{account_sid}/legs/{leg_sid}/actions" />
 
-Call on `leg_answered`.
+Send `<StartStream>` as ExoML to the leg's actions endpoint.
 
-### Request parameters
+### ExoML attributes
 
-| Parameter | Required | Type | Description |
-|-----------|----------|------|-------------|
-| `direction` | Yes | String | `bidirectional` for Voice AI |
-| `url` | Yes | String | Bot WebSocket URL (`wss://`) |
-| `content_type` | No | String | e.g. `audio/x-mulaw;rate=8000` |
+| Attribute | Required | Description |
+|-----------|----------|-------------|
+| `streamType` | Yes | `bidirectional` for a voice bot (caller hears the bot); `unidirectional` to only receive audio |
+| `streamUrl` | Yes | Your bot's `wss://` URL. Escape `&` in query strings as `&amp;` |
 
 ### Example request
 
 ```bash
 curl -u '<api_key>:<api_token>' -X POST \
-  'https://cpaas-api.in.exotel.com/v2/accounts/<account_sid>/legs/<leg_sid>/actions/start_stream' \
+  'https://cpaas-api.in.exotel.com/v2/accounts/<account_sid>/legs/<leg_sid>/actions' \
   -H 'Content-Type: application/json' \
-  -d '{
-    "direction": "bidirectional",
-    "url": "wss://bot.example.com/stream",
-    "content_type": "audio/x-mulaw;rate=8000"
-  }'
+  -d '{"exoml": "<Flow><StartStream streamType=\"bidirectional\" streamUrl=\"wss://bot.example.com/stream\"/></Flow>"}'
 ```
+
+### Example response (`202 Accepted`)
+
+```json
+{
+  "http_code": 202,
+  "response": {
+    "error_data": null,
+    "status": "success",
+    "data": {
+      "action_sid": "3LjuKfMRv6XYCqFZRei0bjYOkX000000",
+      "LegSid": "3LjuBvpJrF6OH8TpWjCGdVz92Mb00000",
+      "action_custom_param": null,
+      "exoml": "<Flow><StartStream streamType=\"bidirectional\" streamUrl=\"wss://bot.example.com/stream\"/></Flow>"
+    }
+  }
+}
+```
+
+The audio format and the messages your bot receives are described in [WebSocket protocol](./websocket-protocol).
 
 ### Try It
 
+Paste the `leg_sid` from Step 1 and the ExoML.
+
 <ApiConsole
   method="POST"
-  path="/v2/accounts/{account_sid}/legs/{leg_sid}/actions/start_stream"
+  path="/v2/accounts/{account_sid}/legs/{leg_sid}/actions"
   contentType="json"
   host="cpaas"
   params={[
-    { name: 'leg_sid', required: true, type: 'string', description: 'Leg SID from create leg / events', placeholder: 'leg_xxxxxxxx' },
-    { name: 'direction', required: true, type: 'string', description: 'bidirectional for Voice AI', defaultValue: 'bidirectional', placeholder: 'bidirectional' },
-    { name: 'url', required: true, type: 'string', description: 'Bot WebSocket URL', placeholder: 'wss://bot.example.com/stream' },
-    { name: 'content_type', required: false, type: 'string', description: 'Audio content type', defaultValue: 'audio/x-mulaw;rate=8000', placeholder: 'audio/x-mulaw;rate=8000' },
+    { name: 'leg_sid', required: true, type: 'string', description: 'Leg SID from Step 1 (call must be answered)', placeholder: '3Lxxxxxxxxxxxxxxxxxxxxxxxxx00000' },
+    { name: 'exoml', required: true, type: 'string', description: 'ExoML <Flow>', defaultValue: '<Flow><StartStream streamType="bidirectional" streamUrl="wss://bot.example.com/stream"/></Flow>', placeholder: '<Flow><StartStream streamType="bidirectional" streamUrl="wss://…"/></Flow>' },
   ]}
 />
 
 ---
 
-## Optional — greeting while stream initialises
+## Optional: greeting while the bot connects
 
-Fire with `start_stream` on `leg_answered` to avoid dead air.
+For outbound sales or collections calls, play a short greeting so the caller does not hear silence while the bot connects. Send both actions on `leg_answered`, then stop the greeting once your bot is ready to speak (for example when it receives the stream's `start` message).
 
-### Start say
+| Action | ExoML |
+|--------|-------|
+| Speak text | `<Flow><Say>Hello, connecting you now.</Say></Flow>` |
+| Play an audio file | `<Flow><StartPlay>https://example.com/tone.wav</StartPlay></Flow>` |
+| Stop speaking | `<Flow><StopSay/></Flow>` |
+| Stop the audio file | `<Flow><StopPlay/></Flow>` |
 
-<TryItBanner method="POST" endpoint="/v2/accounts/{account_sid}/legs/{leg_sid}/actions/start_say" />
+All of them go to the same endpoint as Step 2:
 
 ```bash
+# Greeting
 curl -u '<api_key>:<api_token>' -X POST \
-  'https://cpaas-api.in.exotel.com/v2/accounts/<account_sid>/legs/<leg_sid>/actions/start_say' \
+  'https://cpaas-api.in.exotel.com/v2/accounts/<account_sid>/legs/<leg_sid>/actions' \
   -H 'Content-Type: application/json' \
-  -d '{ "text": "Please hold.", "loop": 0 }'
-```
+  -d '{"exoml": "<Flow><Say>Hello, connecting you now.</Say></Flow>"}'
 
-### Try It
-
-<ApiConsole
-  method="POST"
-  path="/v2/accounts/{account_sid}/legs/{leg_sid}/actions/start_say"
-  contentType="json"
-  host="cpaas"
-  params={[
-    { name: 'leg_sid', required: true, type: 'string', description: 'Leg SID', placeholder: 'leg_xxxxxxxx' },
-    { name: 'text', required: true, type: 'string', description: 'Text to speak', defaultValue: 'Please hold.', placeholder: 'Please hold.' },
-    { name: 'loop', required: false, type: 'number', description: 'Loop count (0 = once)', defaultValue: '0', placeholder: '0' },
-  ]}
-/>
-
-### Stop say
-
-<TryItBanner method="POST" endpoint="/v2/accounts/{account_sid}/legs/{leg_sid}/actions/stop_say" />
-
-Call on `stream_started`:
-
-```bash
+# Stop the greeting when the bot is ready
 curl -u '<api_key>:<api_token>' -X POST \
-  'https://cpaas-api.in.exotel.com/v2/accounts/<account_sid>/legs/<leg_sid>/actions/stop_say'
+  'https://cpaas-api.in.exotel.com/v2/accounts/<account_sid>/legs/<leg_sid>/actions' \
+  -H 'Content-Type: application/json' \
+  -d '{"exoml": "<Flow><StopSay/></Flow>"}'
 ```
 
-### Try It
+Keep the greeting short so the bot can take over naturally.
 
-<ApiConsole
-  method="POST"
-  path="/v2/accounts/{account_sid}/legs/{leg_sid}/actions/stop_say"
-  contentType="json"
-  host="cpaas"
-  params={[
-    { name: 'leg_sid', required: true, type: 'string', description: 'Leg SID', placeholder: 'leg_xxxxxxxx' },
-  ]}
-/>
-
-| Scenario | Use greeting? |
-|----------|---------------|
+| Scenario | Use a greeting? |
+|----------|-----------------|
 | Inbound IVR / tech support | Usually no |
 | Outbound sales / collections | Yes |
 
 ---
 
-## Inbound ExoML
+## Inbound calls
 
-1. Implement a gRPC leg-event endpoint  
-2. Attach the Exophone to that endpoint (not to an App Bazaar flow)  
-3. On inbound `leg_answered`, issue `start_stream` (and optional say/play)
+1. Run an event endpoint (HTTPS or gRPC).
+2. Ask Exotel support to attach your LP ExoPhone to that endpoint instead of an App Bazaar flow.
+3. On `leg_incoming`, answer: `<Flow><Answer/></Flow>`.
+4. On `leg_answered`, send `<StartStream>` (and an optional greeting) as in Step 2.
 
-No Voicebot applet required — your service is the flow.
+No Voicebot applet is needed: your server is the flow.
+
+## Errors you may see
+
+| HTTP | Code | Message | Cause and fix |
+|------|------|---------|---------------|
+| 401 | 1010 | Authentication failed | Key without Legs access, or the leg SID belongs to another account. Use an LP-enabled key. |
+| 503 | 1012 | no route found | The `exophone` is not an LP number. Use the number Exotel support assigned. |
+| 404 | 1000 | Not Found | Unknown leg SID, or a per-action URL such as `/actions/start_stream`. Use `/actions` with ExoML. |
+| 400 | 1013 | Hostname is nil for legsid | Action sent before the call was answered. Wait for `leg_answered`. |
+| 500 | 1004 | redis: nil | Action sent before the leg was ready (transient). Wait for `leg_answered`. |
 
 ## Related
 
 - [Bot stream Legs API](./bot-stream-legs-api)
 - [Legs API overview](/docs/legs/overview)
+- [Manage legs and bridges](/docs/legs/api-reference/manage-legs)
 - [WebSocket protocol](./websocket-protocol)
+- [ExoML verbs reference](https://docs.exotel.com/voice-apis/request-curl-and-response-payloads)

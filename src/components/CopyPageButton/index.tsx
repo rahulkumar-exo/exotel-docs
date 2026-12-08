@@ -74,7 +74,7 @@ export default function CopyPageButton(): JSX.Element | null {
 
   const openInLLM = (target: 'cursor' | 'chatgpt' | 'claude') => {
     const fullRawUrl = `${window.location.origin}${rawUrl}`;
-    const prompt = `Read this Exotel docs page as markdown and be ready to answer questions: ${fullRawUrl}`;
+    const prompt = `Read this Exotel docs page as markdown and be ready to answer questions: ${fullRawUrl} (index of all Exotel docs for AI assistants: ${window.location.origin}/llms.txt)`;
     const encoded = encodeURIComponent(prompt);
     const url =
       target === 'cursor'

@@ -140,6 +140,6 @@ func main() {
 
 | Field | Description |
 |-------|-------------|
-| `page` | Current page number |
+| `page` | Current page number. Request pages with `Page=1`, `Page=2`, …; `Page=0` returns the same numbers as `Page=1` (verified on the Mumbai API, `api.in.exotel.com`) |
 | `page_size` | Number of records per page |
 | `incoming_phone_numbers` | Array of ExoPhone objects |

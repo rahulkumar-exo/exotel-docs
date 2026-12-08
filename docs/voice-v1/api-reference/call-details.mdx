@@ -178,7 +178,7 @@ func main() {
 | Parameter              | Type    | Description                                       |
 | ---------------------- | ------- | ------------------------------------------------- |
 | `Sid`                  | String  | Single or comma-separated call SIDs (max 100)     |
-| `DateCreated`          | Range   | `gte:2019-01-01 00:00:00;lte:2019-01-31 23:59:59` |
+| `DateCreated`          | Range   | `gte:2019-01-01 00:00:00;lte:2019-01-31 23:59:59`. Give **both** `gte` and `lte`; one bound alone is rejected (verified on the Mumbai API, `api.in.exotel.com`). Max range 1 month per request, up to 6 months of history |
 | `To`                   | String  | E.164 format, max 5 comma-separated numbers       |
 | `From`                 | String  | E.164 format, max 5 comma-separated numbers       |
 | `Status`               | String  | `completed`, `failed`, `busy`, `no-answer`        |

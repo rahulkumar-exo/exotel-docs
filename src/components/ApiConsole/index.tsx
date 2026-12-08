@@ -51,7 +51,8 @@ function hostForRegion(kind: 'api' | 'ccm' | 'cpaas', mumbai: boolean) {
     return mumbai ? 'ccm-api.in.exotel.com' : 'ccm-api.exotel.com';
   }
   if (kind === 'cpaas') {
-    return mumbai ? 'cpaas-api.in.exotel.com' : 'cpaas-api.exotel.com';
+    // Legs / ExoML run only in Mumbai: no Singapore CPaaS host.
+    return 'cpaas-api.in.exotel.com';
   }
   return mumbai ? 'api.in.exotel.com' : 'api.exotel.com';
 }

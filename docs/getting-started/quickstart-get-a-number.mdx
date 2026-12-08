@@ -1,0 +1,81 @@
+---
+id: quickstart-get-a-number
+title: "Quickstart: Get a Phone Number (ExoPhone) by API"
+description: "Search for available Exotel virtual numbers (landline, mobile, toll-free), buy one, and route its calls to a flow or voice bot, all with the ExoPhones API. Includes India KYC requirements."
+sidebar_label: "Get a phone number"
+sidebar_position: 3
+keywords: [virtual phone number india api, buy phone number api, exophone, did number india, toll free number api, kyc]
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Get a phone number
+
+An **ExoPhone** is an Exotel virtual number. It is the caller ID for outbound calls and the number people call to reach your flow or voice bot.
+
+**India:** numbers can only be bought after your account's **KYC is approved** ([KYC verification](/docs/getting-started/kyc-verification)). If a purchase is refused, check KYC first, then contact Exotel support.
+
+## 1. Find an available number
+
+```bash
+export EXOTEL_HOST=api.in.exotel.com   # or api.exotel.com (Singapore)
+
+# <country>/<type>: type is Landline, Mobile or TollFree; InRegion is the telecom circle (KA, DL, MH, …)
+curl -u "$EXOTEL_API_KEY:$EXOTEL_API_TOKEN" \
+  "https://$EXOTEL_HOST/v2_beta/Accounts/$EXOTEL_SID/AvailablePhoneNumbers/IN/Landline?InRegion=KA"
+```
+
+Each result has `phone_number`, `region`, `number_type`, `one_time_price` and `rental_price` (monthly). If nothing matches, the API returns **404 with code 34003** ("Resource not found") rather than an empty list: try another type or region.
+
+## 2. Buy it and route its calls
+
+`VoiceUrl` is the flow that answers incoming calls: `http://my.exotel.com/<AccountSid>/exoml/start_voice/<flow_id>` (the flow id is shown in App Bazaar). Use a flow with a **Voicebot** applet to send callers to your AI agent.
+
+<Tabs groupId="lang">
+<TabItem value="curl" label="cURL" default>
+
+```bash
+curl -u "$EXOTEL_API_KEY:$EXOTEL_API_TOKEN" \
+  "https://$EXOTEL_HOST/v2_beta/Accounts/$EXOTEL_SID/IncomingPhoneNumbers" \
+  --data-urlencode "PhoneNumber=+918040XXXXXX" \
+  --data-urlencode "VoiceUrl=http://my.exotel.com/$EXOTEL_SID/exoml/start_voice/<flow_id>"
+```
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+import os, requests
+
+sid, key, token = os.environ["EXOTEL_SID"], os.environ["EXOTEL_API_KEY"], os.environ["EXOTEL_API_TOKEN"]
+host = os.environ.get("EXOTEL_HOST", "api.in.exotel.com")
+
+r = requests.post(
+    f"https://{host}/v2_beta/Accounts/{sid}/IncomingPhoneNumbers",
+    auth=(key, token),
+    data={"PhoneNumber": "+918040XXXXXX", "VoiceUrl": f"http://my.exotel.com/{sid}/exoml/start_voice/<flow_id>"},
+)
+print(r.status_code, r.json())
+```
+
+</TabItem>
+<TabItem value="cli" label="Exotel CLI">
+
+New to the CLI? See [Exotel CLI](/docs/cli/overview).
+
+```bash
+npx exotel-cli numbers available --type landline --region KA
+npx exotel-cli numbers buy --number +918040XXXXXX --app-id <flow_id>    # asks before buying (billed)
+```
+
+</TabItem>
+</Tabs>
+
+Buying is billed (one-time and monthly rental). To route an existing number to a different flow later, use [Assign to Flow](/docs/exophones/api-reference/assign-to-flow).
+
+## Next
+
+- [Make your first call](/docs/getting-started/quickstart-first-call) with the new number as `CallerId`
+- [Connect your voice bot](/docs/getting-started/quickstart-voice-bot) so callers reach your AI agent
+- API reference: [Available numbers](/docs/exophones/api-reference/available-numbers) · [Purchase](/docs/exophones/api-reference/purchase-number) · [Release](/docs/exophones/api-reference/delete-number)

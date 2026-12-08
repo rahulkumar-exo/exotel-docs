@@ -1,0 +1,17 @@
+{
+  "status": "experimental: no MCP discovery standard exists yet; for set-up instructions see \"documentation\"",
+  "name": "Exotel",
+  "description": "Exotel MCP server: lets AI assistants place calls, send SMS and WhatsApp, manage numbers and VoiceBots through your Exotel account. Remote HTTP server; authenticate with your own API key and token.",
+  "documentation": "https://developer.exotel.com/docs/mcp-server/overview",
+  "setup": "npx exotel-cli init   (logs in and registers this server in Claude Code, Cursor, Codex, VS Code, Windsurf or Claude Desktop)",
+  "mcpServers": {
+    "exotel": {
+      "type": "http",
+      "url": "https://mcp.exotel.com/mcp",
+      "headers": {
+        "Authorization": "{\"token\":\"BASE64_OF_APIKEY_APITOKEN\",\"account_sid\":\"YOUR_ACCOUNT_SID\",\"api_domain\":\"https://api.in.exotel.com\",\"caller_id\":\"YOUR_EXOTEL_NUMBER\"}"
+      }
+    }
+  },
+  "llms": "https://developer.exotel.com/llms.txt"
+}

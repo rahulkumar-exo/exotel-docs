@@ -1,0 +1,226 @@
+openapi: 3.0.3
+info:
+  title: Exotel ExoPhones API (phone numbers)
+  version: "1.0"
+  description: |
+    Find, buy, route and release Exotel virtual numbers (ExoPhones). An ExoPhone is the caller ID for outbound calls
+    and the number people call to reach your flow or voice bot.
+
+    **Authentication:** HTTP Basic (API key : API token). **Region:** `https://api.in.exotel.com` for accounts on
+    `my.in.exotel.com` (Mumbai), `https://api.exotel.com` for `my.exotel.com` (Singapore).
+
+    **India:** buying needs approved KYC. Buying is billed (one-time + monthly rental).
+
+    Guide: [Get a phone number](https://developer.exotel.com/docs/getting-started/quickstart-get-a-number)
+  contact:
+    name: Exotel Developer Support
+    url: https://developer.exotel.com
+    email: support@exotel.com
+  license:
+    name: Proprietary
+    url: https://exotel.com/terms
+servers:
+  - url: https://api.in.exotel.com
+    description: Mumbai (accounts on my.in.exotel.com)
+  - url: https://api.exotel.com
+    description: Singapore (accounts on my.exotel.com)
+security:
+  - basicAuth: []
+tags:
+  - name: ExoPhones
+    description: Search, buy, route and release virtual numbers
+externalDocs:
+  url: https://developer.exotel.com/docs/exophones/overview
+  description: ExoPhones docs
+
+paths:
+  /v2_beta/Accounts/{AccountSid}/AvailablePhoneNumbers/{Country}/{Type}:
+    get:
+      operationId: listAvailableNumbers
+      tags: [ExoPhones]
+      summary: Search numbers you can buy
+      parameters:
+        - $ref: '#/components/parameters/AccountSid'
+        - { name: Country, in: path, required: true, description: 'ISO country code, e.g. IN', schema: { type: string, example: IN } }
+        - { name: Type, in: path, required: true, schema: { type: string, enum: [Landline, Mobile, TollFree] } }
+        - { name: InRegion, in: query, description: 'Telecom circle, e.g. KA, DL, MH', schema: { type: string } }
+        - { name: Contains, in: query, description: Digits the number should contain, schema: { type: string } }
+        - { name: IncomingSMS, in: query, description: Only numbers that can receive SMS, schema: { type: boolean } }
+      responses:
+        '200':
+          description: Available numbers
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AvailableNumber' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404':
+          description: 'No numbers match (no empty list is returned): RestException with Code 34003 "Resource not found". Try another Type, InRegion or Contains.'
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+
+  /v2_beta/Accounts/{AccountSid}/IncomingPhoneNumbers:
+    get:
+      operationId: listExoPhones
+      tags: [ExoPhones]
+      summary: List your ExoPhones
+      description: Pages start at `Page=1` (`Page=0` returns the same numbers as `Page=1`).
+      parameters:
+        - $ref: '#/components/parameters/AccountSid'
+        - { name: Page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: PageSize, in: query, schema: { type: integer, default: 50, maximum: 100 } }
+      responses:
+        '200':
+          description: Your numbers
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page: { type: integer }
+                  page_size: { type: string }
+                  uri: { type: string }
+                  first_page_uri: { type: string }
+                  next_page_uri: { type: string, nullable: true }
+                  previous_page_uri: { type: string, nullable: true }
+                  incoming_phone_numbers:
+                    type: array
+                    items: { $ref: '#/components/schemas/ExoPhone' }
+        '401': { $ref: '#/components/responses/Error' }
+    post:
+      operationId: buyExoPhone
+      tags: [ExoPhones]
+      summary: Buy a number (billed)
+      parameters:
+        - $ref: '#/components/parameters/AccountSid'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [PhoneNumber]
+              properties:
+                PhoneNumber: { type: string, description: A number from listAvailableNumbers }
+                VoiceUrl: { $ref: '#/components/schemas/FlowUrl' }
+                SMSUrl: { type: string, description: Flow URL for incoming SMS }
+                FriendlyName: { type: string }
+      responses:
+        '200':
+          description: The purchased number
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExoPhone' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /v2_beta/Accounts/{AccountSid}/IncomingPhoneNumbers/{ExoPhoneSid}:
+    get:
+      operationId: getExoPhone
+      tags: [ExoPhones]
+      summary: Get one ExoPhone
+      parameters:
+        - $ref: '#/components/parameters/AccountSid'
+        - $ref: '#/components/parameters/ExoPhoneSid'
+      responses:
+        '200':
+          description: The number
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExoPhone' }
+        '404': { $ref: '#/components/responses/Error' }
+    put:
+      operationId: updateExoPhone
+      tags: [ExoPhones]
+      summary: Route a number to a flow (Assign to Flow) or rename it
+      description: Changes live call routing immediately.
+      parameters:
+        - $ref: '#/components/parameters/AccountSid'
+        - $ref: '#/components/parameters/ExoPhoneSid'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                VoiceUrl: { $ref: '#/components/schemas/FlowUrl' }
+                SMSUrl: { type: string }
+                FriendlyName: { type: string }
+      responses:
+        '200':
+          description: The updated number
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExoPhone' }
+        '400': { $ref: '#/components/responses/Error' }
+    delete:
+      operationId: releaseExoPhone
+      tags: [ExoPhones]
+      summary: Release a number (permanent)
+      description: The number leaves your account and may be given to someone else.
+      parameters:
+        - $ref: '#/components/parameters/AccountSid'
+        - $ref: '#/components/parameters/ExoPhoneSid'
+      responses:
+        '200':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Status: { type: string }
+                  Message: { type: string }
+        '404': { $ref: '#/components/responses/Error' }
+
+components:
+  securitySchemes:
+    basicAuth: { type: http, scheme: basic, description: 'API key as username, API token as password.' }
+  parameters:
+    AccountSid: { name: AccountSid, in: path, required: true, schema: { type: string } }
+    ExoPhoneSid: { name: ExoPhoneSid, in: path, required: true, description: '`sid` from listExoPhones', schema: { type: string } }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { type: object, additionalProperties: true }
+  schemas:
+    FlowUrl:
+      type: string
+      description: 'Flow that answers incoming calls: http://my.exotel.com/{AccountSid}/exoml/start_voice/{flow_id}'
+    Capabilities:
+      type: object
+      properties:
+        voice: { type: boolean }
+        sms: { type: boolean }
+    AvailableNumber:
+      type: object
+      properties:
+        friendly_name: { type: string }
+        phone_number: { type: string, example: '+918040272036' }
+        capabilities: { $ref: '#/components/schemas/Capabilities' }
+        country: { type: string }
+        region: { type: string }
+        number_type: { type: string, enum: [Landline, Mobile, TollFree] }
+        one_time_price: { type: string, description: Decimal as string }
+        rental_price: { type: string, description: 'Monthly rental, decimal as string' }
+        incoming_rate: { type: string }
+        incoming_pulse: { type: string }
+        vanity_number: { type: boolean }
+    ExoPhone:
+      allOf:
+        - $ref: '#/components/schemas/AvailableNumber'
+        - type: object
+          properties:
+            sid: { type: string }
+            date_created: { type: string }
+            date_updated: { type: string }
+            account_sid: { type: string }
+            currency: { type: string }
+            voice_url: { type: string, nullable: true }
+            sms_url: { type: string, nullable: true }
+            uri: { type: string }

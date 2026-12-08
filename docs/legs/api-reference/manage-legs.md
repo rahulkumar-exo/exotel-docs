@@ -7,7 +7,7 @@ sidebar_label: Manage Legs & Bridges
 
 # Manage Legs & Bridges
 
-Base: `https://cpaas-api.in.exotel.com/v2/accounts/{account_sid}` (Singapore: `cpaas-api.exotel.com`).
+Base: `https://cpaas-api.in.exotel.com/v2/accounts/{account_sid}`.
 
 ## Get Leg Details
 
@@ -55,7 +55,7 @@ POST https://cpaas-api.in.exotel.com/v2/accounts/<account_sid>/bridges
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `leg_sids` | Array | Array of active leg identifiers |
-| `bridge_event_endpoint` | String | gRPC endpoint for events |
+| `bridge_event_endpoint` | String | Event endpoint URL: `https://…` or `grpc://…` |
 
 ### Optional Parameters
 
@@ -71,7 +71,7 @@ POST https://cpaas-api.in.exotel.com/v2/accounts/<account_sid>/bridges
   "created_at": "2024-01-15T10:30:00Z",
   "account_sid": "account_id",
   "leg_sids": ["leg_1", "leg_2"],
-  "bridge_event_endpoint": "grpc://your-endpoint"
+  "bridge_event_endpoint": "https://your-server.example.com/exotel/events"
 }
 ```
 

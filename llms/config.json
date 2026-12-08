@@ -1,0 +1,289 @@
+{
+  "$comment": "Drives llms.txt, llms-full.txt and llms-<topic>.txt (plugins/copy-page-source). 'start' pages are listed first; sections group the rest by docs folder in this order; folders not listed go last under their folder name. Full-text files concatenate the Markdown of the matching pages (by URL prefix, in this order; within a prefix in the site's sidebar order) and stop at maxBytes, listing the rest as links. mustInclude pages go first and must fit under maxBytes, or the build fails; other pages over the cap are listed as links and logged.",
+  "start": [
+    "/docs/getting-started/quickstart-first-call",
+    "/docs/getting-started/quickstart-voice-bot",
+    "/docs/getting-started/quickstart-get-a-number",
+    "/docs/sms-api/quickstart",
+    "/docs/cli/overview",
+    "/docs/getting-started/openapi-specs",
+    "/docs/agentstream/what-to-use-when",
+    "/docs/getting-started/api-credentials",
+    "/docs/getting-started/regions-availability",
+    "/docs/mcp-server/overview"
+  ],
+  "sections": [
+    [
+      "agentstream",
+      "Voice AI agents on phone calls (AgentStream)"
+    ],
+    [
+      "voice-v1",
+      "Voice API v1: calls, flows, call details"
+    ],
+    [
+      "voice",
+      "Voice"
+    ],
+    [
+      "voice-api",
+      "Voice API guides"
+    ],
+    [
+      "legs",
+      "Legs API (programmable call control)"
+    ],
+    [
+      "voicebot-tools",
+      "Exotel-hosted VoiceBot"
+    ],
+    [
+      "exophones",
+      "Phone numbers (ExoPhones)"
+    ],
+    [
+      "sms-api",
+      "SMS API"
+    ],
+    [
+      "sms-support",
+      "SMS guides (DLT, sender IDs)"
+    ],
+    [
+      "whatsapp-api",
+      "WhatsApp API"
+    ],
+    [
+      "whatsapp-support",
+      "WhatsApp guides"
+    ],
+    [
+      "sip-trunking",
+      "SIP trunking"
+    ],
+    [
+      "campaigns",
+      "Call campaigns"
+    ],
+    [
+      "campaign-lists",
+      "Campaign lists"
+    ],
+    [
+      "campaigns-contacts",
+      "Campaign contacts"
+    ],
+    [
+      "campaign-guides",
+      "Campaign guides"
+    ],
+    [
+      "sms-campaigns",
+      "SMS campaigns"
+    ],
+    [
+      "app-bazaar",
+      "App Bazaar (call flows and applets)"
+    ],
+    [
+      "ip-pstn-webrtc",
+      "Voice SDKs (WebRTC, Android, iOS)"
+    ],
+    [
+      "cli",
+      "Exotel CLI"
+    ],
+    [
+      "mcp-server",
+      "MCP server for AI agents"
+    ],
+    [
+      "getting-started",
+      "Getting started"
+    ],
+    [
+      "references",
+      "Errors, webhooks and references"
+    ],
+    [
+      "cqa",
+      "Conversation quality (CQA)"
+    ],
+    [
+      "exoverify-api",
+      "ExoVerify"
+    ],
+    [
+      "rcs-omnichannel",
+      "RCS"
+    ],
+    [
+      "users",
+      "Users"
+    ],
+    [
+      "heartbeat",
+      "Heartbeat"
+    ],
+    [
+      "integrations",
+      "Integrations"
+    ],
+    [
+      "call-support",
+      "Calling guides"
+    ],
+    [
+      "reporting",
+      "Reporting"
+    ],
+    [
+      "use-cases",
+      "Use cases"
+    ],
+    [
+      "faqs",
+      "FAQs and regulations"
+    ],
+    [
+      "voice-v3",
+      "Voice API v3 (beta)"
+    ],
+    [
+      "chatbot",
+      "Chatbot platform"
+    ],
+    [
+      "gen-ai",
+      "Generative AI"
+    ],
+    [
+      "contact-center",
+      "Contact center"
+    ],
+    [
+      "contact-center-v4",
+      "Contact center v4"
+    ],
+    [
+      "lead-assist",
+      "Lead Assist (GreenPin)"
+    ],
+    [
+      "lead-assist-greenvn",
+      "Lead Assist (GreenVN)"
+    ],
+    [
+      "lead-assist-settings",
+      "Lead Assist settings"
+    ],
+    [
+      "url-shortening",
+      "URL shortening"
+    ],
+    [
+      "new-products",
+      "New products"
+    ]
+  ],
+  "full": [
+    {
+      "file": "llms-full.txt",
+      "title": "Exotel developer docs: the essentials in one file",
+      "maxBytes": 200000,
+      "prefixes": [
+        "/docs/getting-started/quickstart-first-call",
+        "/docs/getting-started/quickstart-voice-bot",
+        "/docs/getting-started/quickstart-get-a-number",
+        "/docs/cli/overview",
+        "/docs/cli/ai-agents",
+        "/docs/getting-started/api-credentials",
+        "/docs/getting-started/regions-availability",
+        "/docs/sms-api/quickstart",
+        "/docs/agentstream/what-to-use-when",
+        "/docs/agentstream/websocket-protocol",
+        "/docs/agentstream/connect-voice-ai",
+        "/docs/voice-v1/api-reference/connect-two-numbers",
+        "/docs/voice-v1/api-reference/connect-to-flow",
+        "/docs/voice-v1/api-reference/call-details",
+        "/docs/voice-v1/api-reference/status-callback",
+        "/docs/sms-api/api-reference/send-sms",
+        "/docs/exophones/api-reference",
+        "/docs/whatsapp-api/overview",
+        "/docs/references",
+        "/docs/campaigns/api-reference/create-campaign"
+      ],
+      "mustInclude": [
+        "/docs/getting-started/quickstart-first-call",
+        "/docs/getting-started/quickstart-voice-bot",
+        "/docs/getting-started/quickstart-get-a-number",
+        "/docs/getting-started/api-credentials",
+        "/docs/sms-api/quickstart",
+        "/docs/agentstream/connect-voice-ai",
+        "/docs/voice-v1/api-reference/call-details",
+        "/docs/campaigns/api-reference/create-campaign"
+      ]
+    },
+    {
+      "file": "llms-voice-ai.txt",
+      "title": "Exotel for voice AI agents: put any AI voice bot on real phone calls",
+      "maxBytes": 200000,
+      "prefixes": [
+        "/docs/getting-started/quickstart-voice-bot",
+        "/docs/agentstream",
+        "/docs/voicebot-tools/overview",
+        "/docs/legs"
+      ],
+      "mustInclude": [
+        "/docs/getting-started/quickstart-voice-bot",
+        "/docs/agentstream/what-to-use-when",
+        "/docs/agentstream/websocket-protocol",
+        "/docs/agentstream/connect-voice-ai",
+        "/docs/agentstream/programmable-voice"
+      ]
+    },
+    {
+      "file": "llms-voice.txt",
+      "title": "Exotel Voice API: calls, flows, numbers, call details",
+      "maxBytes": 200000,
+      "prefixes": [
+        "/docs/getting-started/quickstart-first-call",
+        "/docs/voice-v1",
+        "/docs/exophones",
+        "/docs/app-bazaar/overview"
+      ],
+      "mustInclude": [
+        "/docs/getting-started/quickstart-first-call",
+        "/docs/voice-v1/api-reference/connect-two-numbers",
+        "/docs/voice-v1/api-reference/call-details",
+        "/docs/exophones/api-reference/list-numbers"
+      ]
+    },
+    {
+      "file": "llms-sms.txt",
+      "title": "Exotel SMS API (India DLT included)",
+      "maxBytes": 200000,
+      "prefixes": [
+        "/docs/sms-api",
+        "/docs/sms-support"
+      ],
+      "mustInclude": [
+        "/docs/sms-api/quickstart",
+        "/docs/sms-api/api-reference/send-sms",
+        "/docs/sms-support/transactional-sms",
+        "/docs/sms-support/what-is-dlt"
+      ]
+    },
+    {
+      "file": "llms-whatsapp.txt",
+      "title": "Exotel WhatsApp API",
+      "maxBytes": 200000,
+      "prefixes": [
+        "/docs/whatsapp-api"
+      ],
+      "mustInclude": [
+        "/docs/whatsapp-api/overview"
+      ]
+    }
+  ]
+}

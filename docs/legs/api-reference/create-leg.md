@@ -21,7 +21,7 @@ POST https://cpaas-api.in.exotel.com/v2/accounts/<account_sid>/legs
 |-----------|------|-------------|
 | `contact_uri` | String | Phone number or SIP URI |
 | `exophone` | String | Outbound number/SIP URI |
-| `leg_event_endpoint` | String | HTTPS endpoint to receive call events |
+| `leg_event_endpoint` | String | Your event endpoint: an HTTPS URL (`https://…`) or a gRPC endpoint (`grpc://host:port`) |
 
 ## Optional Parameters
 

@@ -1,0 +1,314 @@
+openapi: 3.0.3
+info:
+  title: Exotel Voice API
+  version: "1.0"
+  description: |
+    Make and track phone calls with Exotel: connect two numbers (click-to-call), run an App Bazaar flow on a call,
+    or put your own AI voice agent on a call by streaming the audio to a WebSocket (AgentStream, Connect Voice AI).
+    Also: call records and recordings, account balance, and number lookup (India).
+
+    **Authentication:** HTTP Basic with your API key as the username and API token as the password
+    (Dashboard → Settings → API Settings). Your Account SID goes in the path.
+
+    **Region:** use the server that matches your dashboard. `my.in.exotel.com` (Mumbai) → `https://api.in.exotel.com`;
+    `my.exotel.com` (Singapore) → `https://api.exotel.com`.
+
+    **Requests** are `application/x-www-form-urlencoded`; the `.json` suffix returns JSON. Phone numbers in E.164
+    (`+919876543210`); URL-encode the `+`.
+
+    Guides: [Make your first call](https://developer.exotel.com/docs/getting-started/quickstart-first-call) ·
+    [Connect your voice bot](https://developer.exotel.com/docs/getting-started/quickstart-voice-bot)
+  contact:
+    name: Exotel Developer Support
+    url: https://developer.exotel.com
+    email: support@exotel.com
+  license:
+    name: Proprietary
+    url: https://exotel.com/terms
+servers:
+  - url: https://api.in.exotel.com
+    description: Mumbai (accounts on my.in.exotel.com)
+  - url: https://api.exotel.com
+    description: Singapore (accounts on my.exotel.com)
+security:
+  - basicAuth: []
+tags:
+  - name: Calls
+    description: Place calls and read call records
+  - name: Account
+    description: Balance and number lookup
+externalDocs:
+  url: https://developer.exotel.com/docs/voice-v1/api-reference/connect-two-numbers
+  description: Voice API reference
+
+paths:
+  /v1/Accounts/{AccountSid}/Calls/connect.json:
+    post:
+      operationId: connectCall
+      tags: [Calls]
+      summary: Place a call (two numbers, a flow, or your voice bot)
+      description: |
+        Exotel calls `From` first. What happens when it answers depends on what you send:
+
+        | Goal | Send |
+        |---|---|
+        | Connect two numbers (click-to-call) | `To` |
+        | Run an App Bazaar flow (IVR, Voicebot applet…) | `Url` = `http://my.exotel.com/{AccountSid}/exoml/start_voice/{flow_id}` |
+        | Put your own AI voice agent on the call (Connect Voice AI / AgentStream) | `StreamUrl` (`wss://…`) and `StreamType=bidirectional` |
+
+        Trial accounts can call only verified numbers. `CallerId` must be one of your ExoPhones.
+      parameters:
+        - $ref: '#/components/parameters/AccountSid'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConnectCallRequest'
+            encoding:
+              StatusCallbackEvents[]:
+                style: form
+                explode: true
+            examples:
+              twoNumbers:
+                summary: Connect two numbers
+                value: { From: '+919876543210', To: '+919812345678', CallerId: '08047XXXXXX' }
+              flow:
+                summary: Run an App Bazaar flow
+                value: { From: '+919876543210', CallerId: '08047XXXXXX', Url: 'http://my.exotel.com/your_sid/exoml/start_voice/12345' }
+              voiceBot:
+                summary: Stream the call to your voice bot (Connect Voice AI)
+                value: { From: '+919876543210', CallerId: '08047XXXXXX', StreamUrl: 'wss://your-bot.example.com/agent?sample-rate=8000', StreamType: bidirectional }
+      responses:
+        '200':
+          description: Call accepted; Exotel starts dialling `From`.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Call: { $ref: '#/components/schemas/Call' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403':
+          description: Not allowed for this account (for example Connect Voice AI not enabled, or trial restrictions).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RestError' }
+
+  /v1/Accounts/{AccountSid}/Calls.json:
+    get:
+      operationId: listCalls
+      tags: [Calls]
+      summary: List calls (call records)
+      description: |
+        Bulk call details. `DateCreated` needs **both** bounds (`gte:` and `lte:`); one bound alone returns 400.
+        Up to one month per request and six months of history. Page with `After` / `Before` cursors from
+        `Metadata.NextPageUri` / `PrevPageUri`.
+      parameters:
+        - $ref: '#/components/parameters/AccountSid'
+        - name: DateCreated
+          in: query
+          description: 'Range, both bounds: `gte:2026-11-01 00:00:00;lte:2026-11-30 23:59:59`'
+          schema: { type: string, example: 'gte:2026-11-01 00:00:00;lte:2026-11-30 23:59:59' }
+        - { name: Sid, in: query, description: 'One or comma-separated call SIDs (max 100)', schema: { type: string } }
+        - { name: To, in: query, description: 'E.164, up to 5 comma-separated', schema: { type: string } }
+        - { name: From, in: query, description: 'E.164, up to 5 comma-separated', schema: { type: string } }
+        - { name: Status, in: query, schema: { type: string, enum: [completed, failed, busy, no-answer] } }
+        - { name: Direction, in: query, schema: { type: string, enum: [inbound, outbound-dial, outbound-api] } }
+        - { name: PhoneNumber, in: query, description: 'ExoPhone(s), up to 5 comma-separated', schema: { type: string } }
+        - { name: Duration, in: query, description: 'Range, e.g. `gte:10s;lte:45s` or `eq:30s`', schema: { type: string } }
+        - { name: Price, in: query, description: 'Range, e.g. `gte:0.10;lte:1.0`', schema: { type: string } }
+        - { name: PageSize, in: query, schema: { type: integer, default: 50, maximum: 100 } }
+        - { name: SortBy, in: query, schema: { type: string, enum: ['DateCreated:asc', 'DateCreated:desc'], default: 'DateCreated:desc' } }
+        - { name: After, in: query, description: Cursor from NextPageUri, schema: { type: string } }
+        - { name: Before, in: query, description: Cursor from PrevPageUri, schema: { type: string } }
+        - { name: RecordingUrlValidity, in: query, description: 'Minutes (5–60) a pre-signed RecordingUrl stays valid', schema: { type: integer, minimum: 5, maximum: 60 } }
+      responses:
+        '200':
+          description: Calls
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Metadata:
+                    type: object
+                    properties:
+                      Total: { type: integer }
+                      PageSize: { type: integer }
+                      FirstPageUri: { type: string }
+                      PrevPageUri: { type: string, nullable: true }
+                      NextPageUri: { type: string, nullable: true }
+                  Calls:
+                    type: array
+                    items: { $ref: '#/components/schemas/Call' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /v1/Accounts/{AccountSid}/Calls/{CallSid}.json:
+    get:
+      operationId: getCall
+      tags: [Calls]
+      summary: Get one call
+      parameters:
+        - $ref: '#/components/parameters/AccountSid'
+        - { name: CallSid, in: path, required: true, schema: { type: string } }
+        - { name: details, in: query, description: '`true` adds per-leg details', schema: { type: boolean } }
+        - { name: RecordingUrlValidity, in: query, description: 'Minutes (5–60) a pre-signed RecordingUrl stays valid', schema: { type: integer, minimum: 5, maximum: 60 } }
+      responses:
+        '200':
+          description: The call
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Call: { $ref: '#/components/schemas/Call' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
+  /v1/Accounts/{AccountSid}/Balance.json:
+    get:
+      operationId: getBalance
+      tags: [Account]
+      summary: Account balance
+      parameters:
+        - $ref: '#/components/parameters/AccountSid'
+      responses:
+        '200':
+          description: Balance
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Balance:
+                    type: object
+                    properties:
+                      Amount: { type: number, description: Balance in the account currency }
+        '401': { $ref: '#/components/responses/Error' }
+
+  /v1/Accounts/{AccountSid}/Numbers/{PhoneNumber}.json:
+    get:
+      operationId: getNumberMetadata
+      tags: [Account]
+      summary: Look up an Indian phone number (circle, operator, type, DND)
+      parameters:
+        - $ref: '#/components/parameters/AccountSid'
+        - { name: PhoneNumber, in: path, required: true, description: 'Indian number, e.g. 09876543210', schema: { type: string } }
+      responses:
+        '200':
+          description: Number metadata
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Numbers:
+                    type: object
+                    properties:
+                      PhoneNumber: { type: string }
+                      Circle: { type: string, description: Two-character telecom circle code }
+                      CircleName: { type: string }
+                      Type: { type: string, description: Mobile or Landline }
+                      Operator: { type: string }
+                      OperatorName: { type: string }
+                      DND: { type: string, enum: ['Yes', 'No', 'Unavailable'] }
+        '401': { $ref: '#/components/responses/Error' }
+
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: API key as username, API token as password.
+  parameters:
+    AccountSid:
+      name: AccountSid
+      in: path
+      required: true
+      description: Your Account SID (Dashboard → Settings → API Settings)
+      schema: { type: string }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/RestError' }
+  schemas:
+    ConnectCallRequest:
+      type: object
+      required: [From, CallerId]
+      properties:
+        From: { type: string, description: 'Number called first: E.164 or a SIP URI (sip:agent@…)' }
+        To: { type: string, description: Second number (connect two numbers). E.164 }
+        CallerId: { type: string, description: Your ExoPhone (virtual number) shown to the called party }
+        Url: { type: string, description: 'App Bazaar flow: http://my.exotel.com/{AccountSid}/exoml/start_voice/{flow_id}' }
+        StreamUrl: { type: string, maxLength: 600, description: 'Your bot''s WebSocket URL (ws:// or wss://). Add ?sample-rate=16000 or 24000 for wideband' }
+        StreamType: { type: string, enum: [bidirectional, unidirectional], description: Use bidirectional for a voice bot }
+        StreamName: { type: string, maxLength: 32 }
+        StreamBegin: { type: string, description: 'When streaming starts on a two-number call: at Leg1Connect or at Leg2Connect' }
+        CallType: { type: string, enum: [trans], description: Transactional call }
+        TimeLimit: { type: integer, maximum: 14400, description: Max call duration in seconds }
+        TimeOut: { type: integer, description: Seconds to ring before treating as unanswered }
+        WaitUrl: { type: string, description: Audio (WAV) URL played while connecting }
+        Record: { type: boolean, default: false }
+        RecordingChannels: { type: string, enum: [single, dual], default: single }
+        RecordingFormat: { type: string, enum: [mp3, mp3-hq], default: mp3 }
+        CustomField: { type: string, maxLength: 128, description: Your metadata; returned in status callbacks and call details }
+        StatusCallback: { type: string, format: uri, description: Webhook for call status updates }
+        StatusCallbackEvents[]:
+          type: array
+          items: { type: string, enum: [terminal, answered, ringing] }
+          description: Send each value as a separate StatusCallbackEvents[] field
+        StatusCallbackContentType: { type: string, enum: [multipart/form-data, application/json] }
+    Call:
+      type: object
+      properties:
+        Sid: { type: string }
+        ParentCallSid: { type: string, nullable: true }
+        DateCreated: { type: string, example: '2026-11-03 19:37:52' }
+        DateUpdated: { type: string }
+        AccountSid: { type: string }
+        To: { type: string }
+        From: { type: string }
+        PhoneNumber: { type: string, nullable: true }
+        PhoneNumberSid: { type: string }
+        Status: { type: string, enum: [queued, ringing, in-progress, completed, failed, busy, no-answer, canceled] }
+        StartTime: { type: string, nullable: true }
+        EndTime: { type: string, nullable: true }
+        Duration: { type: integer, nullable: true }
+        Price: { type: number, nullable: true }
+        Direction: { type: string, enum: [inbound, outbound-dial, outbound-api] }
+        AnsweredBy: { type: string, nullable: true }
+        l1answered_by: { type: string, nullable: true, description: 'Answering-machine detection for leg 1 (Human, Machine, NotSure, NA) when detection is used' }
+        l2answered_by: { type: string, nullable: true, description: 'Answering-machine detection for leg 2 when detection is used' }
+        ForwardedFrom: { type: string, nullable: true }
+        CallerName: { type: string, nullable: true }
+        Uri: { type: string }
+        CustomField: { type: string, nullable: true }
+        RecordingUrl: { type: string, nullable: true, description: Present when the call was recorded }
+        Details:
+          type: object
+          description: Only with details=true
+          properties:
+            ConversationDuration: { type: integer }
+            Leg1Status: { type: string, nullable: true }
+            Leg2Status: { type: string, nullable: true }
+            Legs: { type: array, items: { type: object } }
+    RestError:
+      type: object
+      properties:
+        RestException:
+          oneOf:
+            - type: array
+              items: { $ref: '#/components/schemas/RestExceptionItem' }
+            - $ref: '#/components/schemas/RestExceptionItem'
+    RestExceptionItem:
+      type: object
+      properties:
+        StatusCode: { type: integer }
+        Status: { type: integer }
+        Message: { type: string }
+        Description: { type: string }

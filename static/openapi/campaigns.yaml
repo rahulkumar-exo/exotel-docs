@@ -1,0 +1,311 @@
+openapi: 3.0.3
+info:
+  title: Exotel Call Campaigns API
+  version: "2.0"
+  description: |
+    Outbound call campaigns: call a list of numbers through an App Bazaar flow (IVR or a Voicebot applet for an AI
+    agent) or a text greeting, with retries, scheduling and webhooks. Campaigns call real people and are billed.
+
+    **Authentication:** HTTP Basic (API key : API token). **Region:** `https://api.in.exotel.com` (Mumbai) or
+    `https://api.exotel.com` (Singapore).
+
+    **Request body shape:** campaigns are created inside a `campaigns` array: `{"campaigns": [ { … } ]}`. A flat
+    object is rejected with "Campaigns is mandatory".
+
+    Limits: 5,000 numbers per campaign, up to 3 retries.
+  contact:
+    name: Exotel Developer Support
+    url: https://developer.exotel.com
+    email: support@exotel.com
+  license:
+    name: Proprietary
+    url: https://exotel.com/terms
+servers:
+  - url: https://api.in.exotel.com
+    description: Mumbai (accounts on my.in.exotel.com)
+  - url: https://api.exotel.com
+    description: Singapore (accounts on my.exotel.com)
+security:
+  - basicAuth: []
+tags:
+  - name: Campaigns
+    description: Create, run and report on outbound call campaigns
+externalDocs:
+  url: https://developer.exotel.com/docs/campaigns/api-reference/create-campaign
+  description: Campaigns API reference
+
+paths:
+  /v2/accounts/{AccountSid}/campaigns:
+    post:
+      operationId: createCampaign
+      tags: [Campaigns]
+      summary: Create a campaign (billed)
+      parameters:
+        - $ref: '#/components/parameters/AccountSid'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [campaigns]
+              properties:
+                campaigns:
+                  type: array
+                  minItems: 1
+                  maxItems: 1
+                  items: { $ref: '#/components/schemas/CampaignCreate' }
+            example:
+              campaigns:
+                - name: Appointment reminders
+                  caller_id: '08047XXXXXX'
+                  from: '+919876543210,+919876543211'
+                  flow_type: ivr
+                  url: 'http://my.exotel.com/your_sid/exoml/start_voice/12345'
+                  retries: { number_of_retries: 2, interval_mins: 15, mechanism: Linear, on_status: [busy, no-answer] }
+                  schedule: { send_at: '2026-11-05T09:00:00+05:30', end_at: '2026-11-05T18:00:00+05:30' }
+                  status_callback: 'https://your-server.example.com/campaign-status'
+      responses:
+        '200':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CampaignEnvelope' }
+        '400':
+          description: Validation error (e.g. "Campaigns is mandatory", "caller_id is mandatory")
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CampaignEnvelope' }
+    get:
+      operationId: listCampaigns
+      tags: [Campaigns]
+      summary: List campaigns
+      parameters:
+        - $ref: '#/components/parameters/AccountSid'
+        - { name: offset, in: query, schema: { type: integer, default: 0 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20, maximum: 500 } }
+        - { name: name, in: query, description: Search by name, schema: { type: string } }
+        - { name: status, in: query, description: 'Comma-separated, e.g. InProgress,Paused', schema: { type: string } }
+        - name: sort_by
+          in: query
+          description: 'Only name and send_at are accepted (date_created is rejected).'
+          schema: { type: string, enum: ['name:asc', 'name:desc', 'send_at:asc', 'send_at:desc'] }
+        - { name: type, in: query, schema: { type: string, default: trans } }
+      responses:
+        '200':
+          description: Campaigns
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CampaignEnvelope' }
+        '400':
+          description: Invalid parameter
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CampaignEnvelope' }
+
+  /v2/accounts/{AccountSid}/campaigns/{CampaignId}:
+    get:
+      operationId: getCampaign
+      tags: [Campaigns]
+      summary: Get a campaign
+      parameters:
+        - $ref: '#/components/parameters/AccountSid'
+        - $ref: '#/components/parameters/CampaignId'
+      responses:
+        '200':
+          description: The campaign
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CampaignEnvelope' }
+        '400':
+          description: Invalid request or action not allowed in the campaign's current state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CampaignEnvelope' }
+    put:
+      operationId: updateCampaignAction
+      tags: [Campaigns]
+      summary: Pause, resume, complete or archive a campaign
+      description: |
+        `pause` from Created/InProgress · `resume` from Paused · `complete` from Paused (remaining calls are marked
+        failed) · `archive` from Completed.
+      parameters:
+        - $ref: '#/components/parameters/AccountSid'
+        - $ref: '#/components/parameters/CampaignId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: { type: string, enum: [pause, resume, complete, archive] }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CampaignEnvelope' }
+        '400':
+          description: Invalid request or action not allowed in the campaign's current state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CampaignEnvelope' }
+    delete:
+      operationId: deleteCampaign
+      tags: [Campaigns]
+      summary: Delete a campaign
+      parameters:
+        - $ref: '#/components/parameters/AccountSid'
+        - $ref: '#/components/parameters/CampaignId'
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CampaignEnvelope' }
+        '400':
+          description: Invalid request or action not allowed in the campaign's current state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CampaignEnvelope' }
+
+  /v2/accounts/{AccountSid}/campaigns/{CampaignId}/call-details:
+    get:
+      operationId: listCampaignCalls
+      tags: [Campaigns]
+      summary: Calls made by a campaign
+      parameters:
+        - $ref: '#/components/parameters/AccountSid'
+        - $ref: '#/components/parameters/CampaignId'
+        - { name: offset, in: query, schema: { type: integer, default: 0 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20 } }
+        - { name: status, in: query, schema: { type: string, enum: [completed, failed, busy, no-answer] } }
+        - { name: sort_by, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Calls
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  request_id: { type: string }
+                  http_code: { type: integer }
+                  metadata: { $ref: '#/components/schemas/Metadata' }
+                  response:
+                    type: array
+                    items: { $ref: '#/components/schemas/CampaignCall' }
+        '400':
+          description: Invalid request or unknown campaign
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CampaignEnvelope' }
+
+components:
+  securitySchemes:
+    basicAuth: { type: http, scheme: basic, description: 'API key as username, API token as password.' }
+  parameters:
+    AccountSid: { name: AccountSid, in: path, required: true, schema: { type: string } }
+    CampaignId: { name: CampaignId, in: path, required: true, schema: { type: string } }
+  schemas:
+    CampaignCreate:
+      type: object
+      required: [caller_id]
+      description: Give exactly one of `from` or `lists`, and one of `url` (flow_type ivr) or `read_via_text` (flow_type greeting).
+      properties:
+        caller_id: { type: string, description: ExoPhone that makes the calls }
+        from: { type: string, description: 'Comma-separated E.164 numbers (max 5,000)' }
+        lists: { type: array, items: { type: string }, description: Contact list SIDs }
+        campaign_type: { type: string, enum: [static, dynamic], default: static }
+        flow_type: { type: string, enum: [ivr, greeting] }
+        url: { type: string, description: 'Flow URL: http://my.exotel.com/{AccountSid}/exoml/start_voice/{flow_id}' }
+        read_via_text: { type: string, description: 'Greeting text; supports @@ColumnName variables from a list' }
+        name: { type: string, minLength: 3 }
+        type: { type: string, enum: [trans], default: trans }
+        call_duplicate_numbers: { type: boolean, default: false }
+        retries:
+          type: object
+          properties:
+            number_of_retries: { type: integer, minimum: 0, maximum: 3 }
+            interval_mins: { type: integer }
+            mechanism: { type: string, enum: [Linear, Exponential] }
+            on_status: { type: array, items: { type: string, enum: [busy, no-answer, failed] } }
+        schedule:
+          type: object
+          properties:
+            send_at: { type: string, format: date-time }
+            end_at: { type: string, format: date-time }
+        call_status_callback: { type: string, format: uri, description: Webhook per call attempt }
+        call_schedule_callback: { type: string, format: uri, description: Webhook after all retries for a number }
+        status_callback: { type: string, format: uri, description: Webhook when the campaign ends }
+        mode: { type: string, enum: [auto, custom], default: auto }
+        throttle: { type: integer, description: Calls per minute (mode custom) }
+        custom_field: { type: string }
+        repeat_menu_attempts: { type: integer, default: 0 }
+    Metadata:
+      type: object
+      properties:
+        count: { type: integer }
+        offset: { type: integer }
+        total: { type: integer }
+        limit: { type: integer }
+    CampaignEnvelope:
+      type: object
+      properties:
+        request_id: { type: string }
+        method: { type: string }
+        http_code: { type: integer }
+        metadata: { $ref: '#/components/schemas/Metadata' }
+        response:
+          type: array
+          items:
+            type: object
+            properties:
+              code: { type: integer }
+              status: { type: string }
+              error_data:
+                type: object
+                properties:
+                  code: { type: integer }
+                  description: { type: string }
+              data: { $ref: '#/components/schemas/Campaign' }
+    Campaign:
+      type: object
+      properties:
+        id: { type: string }
+        account_sid: { type: string }
+        name: { type: string }
+        type: { type: string }
+        caller_id: { type: string }
+        campaign_type: { type: string }
+        url: { type: string }
+        retries: { type: object }
+        schedule: { type: object }
+        status: { type: string, description: 'Lifecycle state, e.g. Created, InProgress, Paused, Completed; a finished campaign reports Completed, Failed or Canceled' }
+        call_duplicate_numbers: { type: boolean }
+        date_created: { type: string }
+        date_updated: { type: string }
+        stats:
+          type: object
+          properties:
+            created: { type: integer }
+            completed: { type: integer }
+            failed: { type: integer }
+            pending: { type: integer }
+    CampaignCall:
+      type: object
+      properties:
+        call_sid: { type: string }
+        number: { type: string }
+        name: { type: string }
+        status: { type: string }
+        duration: { type: integer }
+        digit: { type: string, nullable: true, description: DTMF pressed in the IVR }
+        recording_url: { type: string, nullable: true }
+        caller_id: { type: string }
+        direction: { type: string }
+        date_created: { type: string }
+        start_time: { type: string }
+        end_time: { type: string }

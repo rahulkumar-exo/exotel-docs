@@ -183,7 +183,7 @@ Returns HTTP 200 on success.
 | `limit`   | Integer | 20      | Records per page (max 500) |
 | `name`    | String  | —       | Search by campaign name |
 | `status`  | String  | —       | Filter by comma-separated statuses |
-| `sort_by` | String  | —       | `date_created:asc`, `date_created:desc`, `name:asc`, `name:desc` |
+| `sort_by` | String  | —       | `name:asc`, `name:desc`, `send_at:asc` or `send_at:desc`. Other values, such as `date_created:desc`, are rejected with 400 (verified on the Mumbai API, `api.in.exotel.com`) |
 | `type`    | String  | `trans` | Campaign type |
 
 ### Code Examples
@@ -192,7 +192,7 @@ Returns HTTP 200 on success.
 <TabItem value="curl" label="cURL">
 
 ```bash
-curl -u '<api_key>:<api_token>' "https://api.exotel.com/v2/accounts/<sid>/campaigns?limit=10&status=InProgress,Paused&sort_by=date_created:desc"
+curl -u '<api_key>:<api_token>' "https://api.exotel.com/v2/accounts/<sid>/campaigns?limit=10&status=InProgress,Paused&sort_by=send_at:desc"
 ```
 
 </TabItem>
@@ -207,7 +207,7 @@ response = requests.get(
     params={
         'limit': 10,
         'status': 'InProgress,Paused',
-        'sort_by': 'date_created:desc',
+        'sort_by': 'send_at:desc',
     }
 )
 
@@ -225,7 +225,7 @@ const accountSid = '<sid>';
 const params = new URLSearchParams({
   limit: '10',
   status: 'InProgress,Paused',
-  sort_by: 'date_created:desc',
+  sort_by: 'send_at:desc',
 });
 
 const url = `https://api.exotel.com/v2/accounts/${accountSid}/campaigns?${params}`;
@@ -249,7 +249,7 @@ $curl = curl_init();
 
 curl_setopt_array($curl, array(
   CURLOPT_USERPWD => "<api_key>:<api_token>",
-  CURLOPT_URL => "https://api.exotel.com/v2/accounts/<sid>/campaigns?limit=10&status=InProgress,Paused&sort_by=date_created:desc",
+  CURLOPT_URL => "https://api.exotel.com/v2/accounts/<sid>/campaigns?limit=10&status=InProgress,Paused&sort_by=send_at:desc",
   CURLOPT_RETURNTRANSFER => true,
 ));
 
@@ -273,7 +273,7 @@ import (
 )
 
 func main() {
-    url := "https://api.exotel.com/v2/accounts/<sid>/campaigns?limit=10&status=InProgress,Paused&sort_by=date_created:desc"
+    url := "https://api.exotel.com/v2/accounts/<sid>/campaigns?limit=10&status=InProgress,Paused&sort_by=send_at:desc"
 
     req, _ := http.NewRequest("GET", url, nil)
     req.SetBasicAuth("<api_key>", "<api_token>")

@@ -1,7 +1,7 @@
 ---
 id: tools-reference
 title: Tools
-description: The Exotel MCP server exposes 62 tools across CPaaS, VoiceBot, and Conversational Intelligence, plus 19 API reference resources and 22 pre-built prompts.
+description: The Exotel MCP server exposes tools across CPaaS, call control (Legs API), VoiceBot, and Conversational Intelligence, plus 19 API reference resources and 22 pre-built prompts.
 sidebar_label: Tools
 sidebar_position: 3
 ---
@@ -47,6 +47,20 @@ This copies a working setup to another client. It is not a first-time login, and
 | `exotel_voice_get_bulk_call_details` | Fetches bulk voice call details based on a source number. |
 | `exotel_voice_get_call_status_callbacks` | Fetches voice call status callbacks for a given phone number. |
 | `exotel_voice_search_callbacks_by_number` | Searches voice callbacks by phone number in both `to_number` or `from_number`. |
+
+### Call control (Legs API + ExoML)
+
+Needs a Legs-enabled API key and a Legs-enabled number (ExoPhone) from Exotel support. The Legs API sends every call event to an HTTPS endpoint you provide; `exotel_events_endpoint_guide` gives a starter server.
+
+| Tool | Description |
+|------|-------------|
+| `exotel_legs_call_bot` | Calls a number and puts a voice bot on the call once it is answered (`<StartStream>`): an Exotel VoiceBot (`botId`, the full bot ID) or your own `wss://` bot (`streamUrl`). Returns within about 40 seconds. It hangs up only when it has confirmed that the bot never joined; otherwise it returns the call's state and the command to end it. |
+| `exotel_legs_dial` | Creates a call leg (dials a number or SIP address). Send ExoML with `exotel_legs_action` after it is answered. |
+| `exotel_legs_action` | Sends ExoML to a live leg or bridge: say, play, gather DTMF, record, stream, dial, hang up. |
+| `exotel_legs_get` | Gets a leg's details and its events so far. |
+| `exotel_legs_bridge_create` | Joins two or more answered legs into one conversation. |
+| `exotel_legs_inbound_guide` | Steps and ExoML to put a voice bot on incoming calls to a Legs-enabled number without an App Bazaar flow. |
+| `exotel_events_endpoint_guide` | Helps you build the HTTPS endpoint that receives Legs and ExoML events, with a starter server. |
 
 ### SMS
 

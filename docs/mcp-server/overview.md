@@ -1,7 +1,7 @@
 ---
 id: overview
 title: Exotel MCP Server
-description: Let your AI agents interact with Exotel through the Model Context Protocol server. 62 tools covering voice, SMS, VoiceBot, and Conversational Intelligence, available to any MCP-compatible client.
+description: Let your AI agents interact with Exotel through the Model Context Protocol server, with tools for voice, call control (Legs API), SMS, VoiceBot, and Conversational Intelligence, available to any MCP-compatible client.
 sidebar_label: Overview
 slug: /mcp-server/overview
 ---
@@ -21,7 +21,7 @@ Server info:
 | Endpoint | `https://mcp.exotel.com/mcp` |
 | Transport | Streamable HTTP |
 | Protocol version | `2025-06-18` |
-| Tools | 62 across CPaaS, VoiceBot, and Conversational Intelligence |
+| Tools | CPaaS, call control (Legs API), VoiceBot, and Conversational Intelligence |
 | Resources | 19 API reference documents your agent can pull into context |
 | Prompts | 22 pre-built prompt templates for common workflows |
 

@@ -23,11 +23,6 @@ ExoML Legs & Bridges APIs use the CPaaS host:
 https://cpaas-api.in.exotel.com/v2/accounts/{account_sid}
 ```
 
-| Region | Host |
-|--------|------|
-| India (Mumbai) | `cpaas-api.in.exotel.com` |
-| Singapore | `cpaas-api.exotel.com` |
-
 ## Authentication
 
 HTTP Basic Authentication using your API key and token.
@@ -41,7 +36,7 @@ HTTP Basic Authentication using your API key and token.
 
 ## Leg Events
 
-Events are delivered via HTTPS to your configured endpoint. For ExoML-driven calls, see [Event Endpoint](/docs/exoml/event-endpoint).
+Events are delivered to the `leg_event_endpoint` you set: an HTTPS URL or a gRPC endpoint (`grpc://host:port`). Send actions only after `leg_answered`; every action is ExoML on `POST /legs/{leg_sid}/actions`. See [Event Endpoint](/docs/exoml/event-endpoint).
 
 | Event | Description |
 |-------|-------------|

@@ -24,16 +24,17 @@ function readRegion() {
 }
 
 function applyRegion(text, regionId) {
-  if (regionId === 'mumbai') {
-    return text
-      .replaceAll('cpaas-api.exotel.com', 'cpaas-api.in.exotel.com')
+  // Legs / ExoML (cpaas-api) run only in Mumbai: never rewrite that host.
+  const KEEP = '\u0000CPAAS\u0000';
+  const kept = text.replaceAll('cpaas-api.in.exotel.com', KEEP);
+  const out = regionId === 'mumbai'
+    ? kept
       .replaceAll('ccm-api.exotel.com', 'ccm-api.in.exotel.com')
-      .replaceAll('api.exotel.com', 'api.in.exotel.com');
-  }
-  return text
-    .replaceAll('cpaas-api.in.exotel.com', 'cpaas-api.exotel.com')
-    .replaceAll('ccm-api.in.exotel.com', 'ccm-api.exotel.com')
-    .replaceAll('api.in.exotel.com', 'api.exotel.com');
+      .replaceAll('api.exotel.com', 'api.in.exotel.com')
+    : kept
+      .replaceAll('ccm-api.in.exotel.com', 'ccm-api.exotel.com')
+      .replaceAll('api.in.exotel.com', 'api.exotel.com');
+  return out.replaceAll(KEEP, 'cpaas-api.in.exotel.com');
 }
 
 function rewriteTree(root, regionId) {
@@ -131,14 +132,13 @@ function syncToggles(regionId) {
 
 function mountAll(regionId) {
   document.querySelectorAll('.tabs-container:has(.theme-code-block)').forEach((card) => {
-    const text = card.textContent || '';
+    // Legs-only samples (cpaas-api) are Mumbai-only: no region toggle for them.
+    const text = (card.textContent || '').replaceAll('cpaas-api.in.exotel.com', '');
     if (
       !text.includes('api.exotel.com') &&
       !text.includes('api.in.exotel.com') &&
       !text.includes('ccm-api.exotel.com') &&
-      !text.includes('ccm-api.in.exotel.com') &&
-      !text.includes('cpaas-api.exotel.com') &&
-      !text.includes('cpaas-api.in.exotel.com')
+      !text.includes('ccm-api.in.exotel.com')
     ) {
       return;
     }

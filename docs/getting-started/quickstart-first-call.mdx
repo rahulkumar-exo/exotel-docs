@@ -1,0 +1,121 @@
+---
+id: quickstart-first-call
+title: "Quickstart: Make Your First Phone Call with the Exotel API"
+description: "Place a real phone call with one HTTP request: Exotel calls your phone, then connects it to a second number. cURL, Python, Node.js and CLI examples."
+sidebar_label: "Make your first call"
+sidebar_position: 1
+keywords: [exotel call api, make a phone call api india, click to call api, connect two numbers, programmable voice]
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+<head>
+  <script type="application/ld+json">{`{
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Make your first phone call with the Exotel API",
+      "description": "Exotel calls the first number, and when it answers, connects it to the second number. cURL, Python, Node.js and CLI examples.",
+      "author": {
+        "@type": "Organization",
+        "name": "Exotel"
+      },
+      "about": "Exotel API",
+      "proficiencyLevel": "Beginner"
+    }`}</script>
+</head>
+
+# Make your first phone call
+
+One request: Exotel calls **`From`** (your phone). When you answer, it connects you to **`To`**. The person you call sees your **`CallerId`** (an ExoPhone).
+
+## Before you start
+
+| You need | Where |
+|---|---|
+| Account SID, API key, API token | Dashboard → **Settings → API Settings** ([API credentials](/docs/getting-started/api-credentials)) |
+| An ExoPhone (virtual number) for `CallerId` | Dashboard → **ExoPhones**, or [get a number by API](/docs/getting-started/quickstart-get-a-number) |
+| Your API host | **Singapore** accounts (`my.exotel.com`): `api.exotel.com` · **Mumbai** accounts (`my.in.exotel.com`): `api.in.exotel.com` |
+
+Trial accounts can only call numbers verified on the account ([trial account](/docs/getting-started/trial-account)).
+
+## Place the call
+
+<Tabs groupId="lang">
+<TabItem value="curl" label="cURL" default>
+
+```bash
+export EXOTEL_SID=your_account_sid EXOTEL_API_KEY=your_api_key EXOTEL_API_TOKEN=your_api_token
+export EXOTEL_HOST=api.in.exotel.com   # or api.exotel.com (Singapore)
+
+curl -u "$EXOTEL_API_KEY:$EXOTEL_API_TOKEN" \
+  "https://$EXOTEL_HOST/v1/Accounts/$EXOTEL_SID/Calls/connect.json" \
+  --data-urlencode "From=+919876543210" \
+  --data-urlencode "To=+919812345678" \
+  --data-urlencode "CallerId=08047XXXXXX"
+```
+
+Use `--data-urlencode`: with plain `-d`, the `+` in `+91…` is sent as a space and the number is rejected.
+
+</TabItem>
+<TabItem value="python" label="Python">
+
+```python
+import os, requests
+
+sid, key, token = os.environ["EXOTEL_SID"], os.environ["EXOTEL_API_KEY"], os.environ["EXOTEL_API_TOKEN"]
+host = os.environ.get("EXOTEL_HOST", "api.in.exotel.com")  # or api.exotel.com (Singapore)
+
+r = requests.post(
+    f"https://{host}/v1/Accounts/{sid}/Calls/connect.json",
+    auth=(key, token),
+    data={"From": "+919876543210", "To": "+919812345678", "CallerId": "08047XXXXXX"},
+)
+r.raise_for_status()
+print(r.json()["Call"]["Sid"], r.json()["Call"]["Status"])
+```
+
+</TabItem>
+<TabItem value="node" label="Node.js">
+
+```javascript
+const { EXOTEL_SID: sid, EXOTEL_API_KEY: key, EXOTEL_API_TOKEN: token } = process.env;
+const host = process.env.EXOTEL_HOST || 'api.in.exotel.com'; // or api.exotel.com (Singapore)
+
+const res = await fetch(`https://${host}/v1/Accounts/${sid}/Calls/connect.json`, {
+  method: 'POST',
+  headers: { Authorization: 'Basic ' + Buffer.from(`${key}:${token}`).toString('base64') },
+  body: new URLSearchParams({ From: '+919876543210', To: '+919812345678', CallerId: '08047XXXXXX' }),
+});
+const { Call } = await res.json();
+console.log(Call.Sid, Call.Status);
+```
+
+</TabItem>
+<TabItem value="cli" label="Exotel CLI">
+
+New to the CLI? See [Exotel CLI](/docs/cli/overview).
+
+```bash
+npx exotel-cli init      # paste Account SID, API key, API token once
+npx exotel-cli call      # asks what should answer and who to call, then follows the call live
+```
+
+</TabItem>
+</Tabs>
+
+The response contains `Call.Sid`. Your phone rings within a few seconds.
+
+## Check what happened
+
+```bash
+curl -u "$EXOTEL_API_KEY:$EXOTEL_API_TOKEN" "https://$EXOTEL_HOST/v1/Accounts/$EXOTEL_SID/Calls/<CallSid>.json"
+```
+
+`Call.Status` ends as `completed`, `busy`, `no-answer`, `failed` or `canceled` ([status values](/docs/voice-v1/api-reference/call-details)). Get pushed updates instead by adding `StatusCallback=https://your-server/…` to the request.
+
+## Next
+
+- Put an **AI voice agent** on the call instead of a person: [Connect your voice bot to a phone call](/docs/getting-started/quickstart-voice-bot)
+- Run an IVR or App Bazaar flow: [Connect a call to a flow](/docs/voice-v1/api-reference/connect-to-flow)
+- All parameters: [Connect two numbers](/docs/voice-v1/api-reference/connect-two-numbers)

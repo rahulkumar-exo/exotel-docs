@@ -650,8 +650,28 @@ const sidebars: SidebarsConfig = {
     },
   ],
 
+  cliSidebar: [
+    'cli/overview',
+    'cli/first-call',
+    'cli/ai-agents',
+    'cli/commands',
+    'cli/troubleshooting',
+  ],
+
   gettingStartedSidebar: [
     'getting-started/overview',
+    {
+      type: 'category',
+      label: 'Quickstarts',
+      collapsed: false,
+      items: [
+        'getting-started/quickstart-first-call',
+        'getting-started/quickstart-voice-bot',
+        'getting-started/quickstart-get-a-number',
+        { type: 'link', label: 'Send your first SMS', href: '/docs/sms-api/quickstart' },
+      ],
+    },
+    'getting-started/openapi-specs',
     'getting-started/create-account',
     'getting-started/kyc-verification',
     'getting-started/trial-account',
