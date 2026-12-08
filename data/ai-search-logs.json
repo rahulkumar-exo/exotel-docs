@@ -33107,5 +33107,39 @@
     ],
     "answer_length": 872,
     "cache_hit": true
+  },
+  {
+    "timestamp": "2026-12-08T10:47:11.593Z",
+    "response_id": "4d426a78-6b87-44ff-bccb-1c1d57866dcb",
+    "question": "mujhe direct api connet karu app me toh call lag jayega",
+    "question_length": 55,
+    "has_history": true,
+    "history_length": 4,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 4502,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Connect Two Numbers",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/api-reference/connect-two-numbers"
+      },
+      {
+        "title": "App Bazaar Overview",
+        "product": "app-bazaar",
+        "url": "/docs/app-bazaar/overview"
+      },
+      {
+        "title": "WhatsApp Direct Send",
+        "product": "WhatsApp API",
+        "url": "/docs/whatsapp-api/api-reference/direct-send"
+      },
+      {
+        "title": "Call Details",
+        "product": "contact-center",
+        "url": "/docs/contact-center/api-reference/call-details"
+      }
+    ],
+    "answer_length": 892
   }
 ]
