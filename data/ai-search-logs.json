@@ -34255,5 +34255,39 @@
       }
     ],
     "answer_length": 1337
+  },
+  {
+    "timestamp": "2026-12-09T19:16:55.542Z",
+    "response_id": "efd2a9ec-f751-4226-a86b-5adf75fa0dcb",
+    "question": "What are the status callback parameters I receive for an SMS delivery report?",
+    "question_length": 77,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 6657,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Manage VN Allocations",
+        "product": "lead-assist-greenvn",
+        "url": "/docs/lead-assist-greenvn/api-reference/manage-allocations"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "SMS Status Codes",
+        "product": "SMS API",
+        "url": "/docs/sms-api/api-reference/status-codes"
+      }
+    ],
+    "answer_length": 761
   }
 ]
