@@ -33466,5 +33466,39 @@
       }
     ],
     "answer_length": 457
+  },
+  {
+    "timestamp": "2026-12-09T05:17:51.453Z",
+    "response_id": "32476947-579b-4c0f-a72e-d258b9f5698d",
+    "question": "where i found the details of voice call status criteria you listed (queued, ringing, in-progress, completed, failed, busy, no-answer).",
+    "question_length": 134,
+    "has_history": true,
+    "history_length": 2,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1347,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Connect Two Numbers",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/api-reference/connect-two-numbers"
+      },
+      {
+        "title": "Manage VN Allocations",
+        "product": "lead-assist-greenvn",
+        "url": "/docs/lead-assist-greenvn/api-reference/manage-allocations"
+      },
+      {
+        "title": "Call Details",
+        "product": "contact-center",
+        "url": "/docs/contact-center/api-reference/call-details"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      }
+    ],
+    "answer_length": 794
   }
 ]
