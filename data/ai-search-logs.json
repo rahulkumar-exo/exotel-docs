@@ -34289,5 +34289,39 @@
       }
     ],
     "answer_length": 761
+  },
+  {
+    "timestamp": "2026-12-09T19:17:06.039Z",
+    "response_id": "349ee226-7816-49b5-89d8-3da8cefe8a0e",
+    "question": "And how do I enable recording on that call?",
+    "question_length": 43,
+    "has_history": true,
+    "history_length": 2,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 7491,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Freshdesk Secure Recording Enablement",
+        "product": "integrations",
+        "url": "/docs/integrations/freshdesk-secure-recording"
+      },
+      {
+        "title": "Call Recording",
+        "product": "call-support",
+        "url": "/docs/call-support/call-features/call-recording"
+      },
+      {
+        "title": "Call Recording Access",
+        "product": "reporting",
+        "url": "/docs/reporting/recording-access"
+      },
+      {
+        "title": "Adding Secure Recording Component in Exotel's SFDC Connector",
+        "product": "integrations",
+        "url": "/docs/integrations/salesforce-secure-recording"
+      }
+    ],
+    "answer_length": 406
   }
 ]
