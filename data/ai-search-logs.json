@@ -33636,5 +33636,39 @@
       }
     ],
     "answer_length": 877
+  },
+  {
+    "timestamp": "2026-12-09T05:27:07.960Z",
+    "response_id": "778697c9-93c5-4020-a981-9164e784b01f",
+    "question": "What status callback or webhook do I get when a call ends (incoming and outgoing)? Which fields does it include: caller, agent, duration, status, recording URL? Is there an event when an incoming call starts ringing, so we can show a pop-up?",
+    "question_length": 241,
+    "has_history": true,
+    "history_length": 6,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1946,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Connect Two Numbers",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/api-reference/connect-two-numbers"
+      },
+      {
+        "title": "Call Recording",
+        "product": "call-support",
+        "url": "/docs/call-support/call-features/call-recording"
+      },
+      {
+        "title": "Call Recording Access",
+        "product": "reporting",
+        "url": "/docs/reporting/recording-access"
+      },
+      {
+        "title": "Call Logs",
+        "product": "reporting",
+        "url": "/docs/reporting/call-logs"
+      }
+    ],
+    "answer_length": 1900
   }
 ]
