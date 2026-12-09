@@ -33500,5 +33500,39 @@
       }
     ],
     "answer_length": 794
+  },
+  {
+    "timestamp": "2026-12-09T05:24:52.525Z",
+    "response_id": "625430b9-e19e-4728-b6fb-7b3b0d98db13",
+    "question": "When a customer calls our ExoPhone, can our server decide in real time which agent's phone to ring (for example using the Passthru or Connect applet with a dynamic URL)? We want each customer's call to go to their assigned salesperson, and to the next agent if that salesperson doesn't answer.",
+    "question_length": 293,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 2295,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Manage VN Allocations",
+        "product": "lead-assist-greenvn",
+        "url": "/docs/lead-assist-greenvn/api-reference/manage-allocations"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "Working with Passthru Applet for AgentStream",
+        "product": "agentstream",
+        "url": "/docs/agentstream/passthru-applet"
+      },
+      {
+        "title": "Working with Passthru Applet for AgentStream",
+        "product": "agentstream",
+        "url": "/docs/agentstream/passthru-applet"
+      }
+    ],
+    "answer_length": 1275
   }
 ]
