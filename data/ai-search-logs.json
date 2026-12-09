@@ -33602,5 +33602,39 @@
       }
     ],
     "answer_length": 247
+  },
+  {
+    "timestamp": "2026-12-09T05:26:11.388Z",
+    "response_id": "80b72a8e-00a1-4677-a831-9a069b4b49bf",
+    "question": "is it possible, How do I make a click-to-call from our web app, ringing the agent's mobile first and then the customer, with our ExoPhone as the caller ID? Which API do I use, and does it return a call ID?",
+    "question_length": 205,
+    "has_history": true,
+    "history_length": 6,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1334,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Manage VN Allocations",
+        "product": "lead-assist-greenvn",
+        "url": "/docs/lead-assist-greenvn/api-reference/manage-allocations"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "API",
+        "product": "chatbot",
+        "url": "/docs/chatbot/api"
+      }
+    ],
+    "answer_length": 877
   }
 ]
