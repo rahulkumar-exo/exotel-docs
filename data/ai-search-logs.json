@@ -34221,5 +34221,39 @@
     ],
     "answer_length": 1710,
     "cache_hit": true
+  },
+  {
+    "timestamp": "2026-12-09T19:16:27.988Z",
+    "response_id": "a988cf30-2c3d-4ed3-9414-3cab64169901",
+    "question": "How do I make an outbound call using the Exotel Voice API?",
+    "question_length": 58,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1401,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Connect Two Numbers",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/api-reference/connect-two-numbers"
+      },
+      {
+        "title": "Manage VN Allocations",
+        "product": "lead-assist-greenvn",
+        "url": "/docs/lead-assist-greenvn/api-reference/manage-allocations"
+      },
+      {
+        "title": "Exotel CLI Troubleshooting",
+        "product": "cli",
+        "url": "/docs/cli/troubleshooting"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      }
+    ],
+    "answer_length": 1337
   }
 ]
