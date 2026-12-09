@@ -33432,5 +33432,39 @@
     ],
     "answer_length": 842,
     "cache_hit": true
+  },
+  {
+    "timestamp": "2026-12-09T05:16:56.265Z",
+    "response_id": "b97440a4-b5b4-4668-b6ec-359cb9a9c30c",
+    "question": "what is an status criteria of below, queued,ringing,in-progress,completed,failed,busy,no-answer",
+    "question_length": 95,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1478,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "WhatsApp Groups",
+        "product": "WhatsApp API",
+        "url": "/docs/whatsapp-api/api-reference/groups"
+      },
+      {
+        "title": "WhatsApp Status Codes",
+        "product": "WhatsApp API",
+        "url": "/docs/whatsapp-api/api-reference/status-codes"
+      },
+      {
+        "title": "WhatsApp Status Codes",
+        "product": "WhatsApp API",
+        "url": "/docs/whatsapp-api/api-reference/status-codes"
+      },
+      {
+        "title": "WhatsApp Status Codes",
+        "product": "whatsapp-support",
+        "url": "/docs/whatsapp-support/status-codes"
+      }
+    ],
+    "answer_length": 457
   }
 ]
