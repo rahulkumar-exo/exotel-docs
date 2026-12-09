@@ -34323,5 +34323,39 @@
       }
     ],
     "answer_length": 406
+  },
+  {
+    "timestamp": "2026-12-09T19:17:20.165Z",
+    "response_id": "be14516a-adf8-470a-bd98-44b80bc9a8ee",
+    "question": "I am building a customer support system and need to understand the architecture. When a user places an inbound call to an ExoPhone number, explain the sequence of webhook events that Exotel sends to my configured URL. Additionally describe how the call routing decisions are made in an IVR flow, what happens on timeout, and how voicemail fallback is configured. Then explain how outbound campaigns schedule calls, how retries are handled, and what rate limits apply to the campaign API. Finally, des",
+    "question_length": 729,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1167,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Manage VN Allocations",
+        "product": "lead-assist-greenvn",
+        "url": "/docs/lead-assist-greenvn/api-reference/manage-allocations"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "Adding Secure Recording Component in Exotel's SFDC Connector",
+        "product": "integrations",
+        "url": "/docs/integrations/salesforce-secure-recording"
+      }
+    ],
+    "answer_length": 176
   }
 ]
