@@ -34357,5 +34357,39 @@
       }
     ],
     "answer_length": 176
+  },
+  {
+    "timestamp": "2026-12-09T19:22:59.986Z",
+    "response_id": "858cd52f-aeec-43e8-b286-5f39ae602202",
+    "question": "qa-probe-20261209T1924Z-7f3a1 How do I fetch call details for a specific call sid?",
+    "question_length": 82,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 8274,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Connect Two Numbers",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/api-reference/connect-two-numbers"
+      },
+      {
+        "title": "Call Logs",
+        "product": "reporting",
+        "url": "/docs/reporting/call-logs"
+      },
+      {
+        "title": "Call Details",
+        "product": "contact-center",
+        "url": "/docs/contact-center/api-reference/call-details"
+      },
+      {
+        "title": "Call Details",
+        "product": "contact-center",
+        "url": "/docs/contact-center/api-reference/call-details"
+      }
+    ],
+    "answer_length": 929
   }
 ]
