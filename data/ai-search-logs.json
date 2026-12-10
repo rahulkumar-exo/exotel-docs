@@ -101,5 +101,39 @@
       }
     ],
     "answer_length": 952
+  },
+  {
+    "timestamp": "2026-12-10T05:19:21.291Z",
+    "response_id": "ec87a34d-dbf0-481e-8547-282c4c9999c4",
+    "question": "Exotel Exophone Interation guide",
+    "question_length": 32,
+    "has_history": true,
+    "history_length": 2,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1319,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Exotel CLI Command Reference",
+        "product": "cli",
+        "url": "/docs/cli/commands"
+      },
+      {
+        "title": "Exotel CLI Command Reference",
+        "product": "cli",
+        "url": "/docs/cli/commands"
+      },
+      {
+        "title": "Exotel CLI Command Reference",
+        "product": "cli",
+        "url": "/docs/cli/commands"
+      },
+      {
+        "title": "Exotel CLI",
+        "product": "cli",
+        "url": "/docs/cli/overview"
+      }
+    ],
+    "answer_length": 1098
   }
 ]
