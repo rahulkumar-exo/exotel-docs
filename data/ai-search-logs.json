@@ -418,5 +418,39 @@
       }
     ],
     "answer_length": 608
+  },
+  {
+    "timestamp": "2026-12-10T09:43:09.144Z",
+    "response_id": "139c98e7-35f9-4453-8b05-258527d7bf7e",
+    "question": "i have requiremnt where our delivery boy will not see customers mobile number , he should be able to call so waht type of call masking i should be using",
+    "question_length": 152,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1064,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Connect Two Numbers",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/api-reference/connect-two-numbers"
+      },
+      {
+        "title": "Call Logs",
+        "product": "reporting",
+        "url": "/docs/reporting/call-logs"
+      },
+      {
+        "title": "Call Details",
+        "product": "contact-center",
+        "url": "/docs/contact-center/api-reference/call-details"
+      },
+      {
+        "title": "How to Make or Receive Calls",
+        "product": "call-support",
+        "url": "/docs/call-support/call-features/make-receive-calls"
+      }
+    ],
+    "answer_length": 439
   }
 ]
