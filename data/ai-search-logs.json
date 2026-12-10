@@ -342,5 +342,39 @@
     ],
     "answer_length": 667,
     "cache_hit": true
+  },
+  {
+    "timestamp": "2026-12-10T09:26:41.196Z",
+    "response_id": "46a1d4d8-b335-4e5e-aa58-0794149de2e9",
+    "question": "Dial Whom",
+    "question_length": 9,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1336,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Dial",
+        "product": "exoml",
+        "url": "/docs/exoml/verbs/dial"
+      },
+      {
+        "title": "Dial",
+        "product": "exoml",
+        "url": "/docs/exoml/verbs/dial"
+      },
+      {
+        "title": "Dial",
+        "product": "exoml",
+        "url": "/docs/exoml/verbs/dial"
+      },
+      {
+        "title": "SIP Trunking quickstart",
+        "product": "sip-trunking",
+        "url": "/docs/sip-trunking/quickstart"
+      }
+    ],
+    "answer_length": 647
   }
 ]
