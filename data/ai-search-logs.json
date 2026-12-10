@@ -376,5 +376,13 @@
       }
     ],
     "answer_length": 647
+  },
+  {
+    "timestamp": "2026-12-10T09:28:48.138Z",
+    "question": "Is there any way by which we can add some sort of authentication to dial whom url.",
+    "question_length": 82,
+    "response_time_ms": 1172,
+    "error": "[GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent: [503 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "failed": true
   }
 ]
