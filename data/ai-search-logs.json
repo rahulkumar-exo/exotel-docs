@@ -795,5 +795,39 @@
       }
     ],
     "answer_length": 667
+  },
+  {
+    "timestamp": "2026-12-11T03:14:24.528Z",
+    "response_id": "534e25c7-ed37-4080-b6dc-9791d331e22b",
+    "question": "EXOTEL_V5_SESSION_START_TOKEN=\nEXOTEL_V5_HMAC_KEY=\n# Required when enabled: webhooks from any other bot are rejected.\nEXOTEL_V5_BOT_ID=\n# v5 also requires BASE_URL (above) to be an https:// URL.\nEXOTEL_V5_TIME_LIMIT_SECONDS=900\n# Per-session webhook URL lifetime (must exceed the time limit).\nEXOTEL_V5_SESSION_TOKEN_TTL_SECONDS=7200\n# New transcript events are refused this long after session_end.\nEXOTEL_V5_POST_SESSION_GRACE_SECONDS=30\n# Must be >= the grace period.\nEXOTEL_V5_SUMMARY_DELAY_SECOND",
+    "question_length": 1283,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 4807,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Manage VN Allocations",
+        "product": "lead-assist-greenvn",
+        "url": "/docs/lead-assist-greenvn/api-reference/manage-allocations"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "Exotel CLI Troubleshooting",
+        "product": "cli",
+        "url": "/docs/cli/troubleshooting"
+      },
+      {
+        "title": "Configure Exotel's WhatsApp Cloud Integration with LeadSquared",
+        "product": "integrations",
+        "url": "/docs/integrations/leadsquared-whatsapp"
+      }
+    ],
+    "answer_length": 518
   }
 ]
