@@ -897,5 +897,39 @@
       }
     ],
     "answer_length": 1343
+  },
+  {
+    "timestamp": "2026-12-12T07:25:21.248Z",
+    "response_id": "3563a721-9452-44fc-89a6-6cc4e12c4f02",
+    "question": "can I do all conversation from our system? will calls be recorded and accessible?",
+    "question_length": 81,
+    "has_history": true,
+    "history_length": 2,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1682,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Making Outgoing Calls",
+        "product": "call-support",
+        "url": "/docs/call-support/call-features/outgoing-calls"
+      },
+      {
+        "title": "Update GreenVN in an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/update-greenvn"
+      },
+      {
+        "title": "Automated Calls",
+        "product": "call-support",
+        "url": "/docs/call-support/advanced-features/automated-calls"
+      },
+      {
+        "title": "IP-PSTN Intermix - Customer Onboarding and WebRTC SDK Integration",
+        "product": "integrations",
+        "url": "/docs/integrations/webrtc-sdk"
+      }
+    ],
+    "answer_length": 2122
   }
 ]
