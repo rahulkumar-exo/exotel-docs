@@ -863,5 +863,39 @@
       }
     ],
     "answer_length": 1279
+  },
+  {
+    "timestamp": "2026-12-12T07:24:33.930Z",
+    "response_id": "5dff5af0-5bbe-4252-b613-a24e65608db9",
+    "question": "can I make calls for marketting purpose via api? is there any way to make calls from laptop with website (own website but using exotel api)?",
+    "question_length": 140,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1924,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Quickstart: Make Your First Call",
+        "product": "voice-v1",
+        "url": "/docs/voice-v1/quickstart"
+      },
+      {
+        "title": "Exotel CLI Troubleshooting",
+        "product": "cli",
+        "url": "/docs/cli/troubleshooting"
+      },
+      {
+        "title": "Exotel Integration with Zoho Desk",
+        "product": "integrations",
+        "url": "/docs/integrations/zoho-desk"
+      },
+      {
+        "title": "Quickstart: Make Your First Phone Call with the Exotel API",
+        "product": "getting-started",
+        "url": "/docs/getting-started/quickstart-first-call"
+      }
+    ],
+    "answer_length": 1343
   }
 ]
