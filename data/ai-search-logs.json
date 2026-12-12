@@ -931,5 +931,39 @@
       }
     ],
     "answer_length": 2122
+  },
+  {
+    "timestamp": "2026-12-12T08:58:30.018Z",
+    "response_id": "fa2e9877-a0e8-453a-bee1-6d5cd99420b1",
+    "question": "what is pricing for voice call pe minute",
+    "question_length": 40,
+    "has_history": true,
+    "history_length": 6,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 700,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Connect Two Numbers",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/api-reference/connect-two-numbers"
+      },
+      {
+        "title": "Call Logs",
+        "product": "reporting",
+        "url": "/docs/reporting/call-logs"
+      },
+      {
+        "title": "Voice v2",
+        "product": "Voice API",
+        "url": "/docs/voice-api/getting-started/overview"
+      },
+      {
+        "title": "Program Incoming Call",
+        "product": "voice-v1",
+        "url": "/docs/voice-v1/api-reference/incoming-call"
+      }
+    ],
+    "answer_length": 176
   }
 ]
