@@ -1101,5 +1101,39 @@
       }
     ],
     "answer_length": 2384
+  },
+  {
+    "timestamp": "2026-12-13T14:33:19.502Z",
+    "response_id": "dd321aae-7ba3-4a4d-a515-a260fd488b8c",
+    "question": "I mean for actual calling (IP-pstn) which API i need to call",
+    "question_length": 60,
+    "has_history": true,
+    "history_length": 2,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1414,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Connect Two Numbers",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/api-reference/connect-two-numbers"
+      },
+      {
+        "title": "Call Details",
+        "product": "contact-center",
+        "url": "/docs/contact-center/api-reference/call-details"
+      },
+      {
+        "title": "Call Logs",
+        "product": "reporting",
+        "url": "/docs/reporting/call-logs"
+      },
+      {
+        "title": "Quickstart: Make Your First Call",
+        "product": "voice-v1",
+        "url": "/docs/voice-v1/quickstart"
+      }
+    ],
+    "answer_length": 1332
   }
 ]
