@@ -1033,5 +1033,39 @@
       }
     ],
     "answer_length": 176
+  },
+  {
+    "timestamp": "2026-12-13T04:21:13.017Z",
+    "response_id": "9bacf568-c048-41d2-a892-ece78b80845c",
+    "question": "I am developing a real-time AI voice translation application using React Native, Node.js, and Express.js.\n\nMy requirement is:\n\n1. Person P1 initiates a call through my mobile application.\n2. My backend uses Exotel to establish a normal telephone call to P2's Indian mobile number.\n3. P2 does not install my application and receives a regular phone call.\n4. I need access to the live audio from both P1 and P2.\n5. My Node.js backend processes the audio using speech-to-text, AI translation, and text-t",
+    "question_length": 1304,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1742,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Manage VN Allocations",
+        "product": "lead-assist-greenvn",
+        "url": "/docs/lead-assist-greenvn/api-reference/manage-allocations"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "IP-PSTN Intermix - Customer Onboarding and WebRTC SDK Integration",
+        "product": "integrations",
+        "url": "/docs/integrations/webrtc-sdk"
+      },
+      {
+        "title": "Connect Two Numbers",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/api-reference/connect-two-numbers"
+      }
+    ],
+    "answer_length": 176
   }
 ]
