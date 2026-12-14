@@ -1475,5 +1475,39 @@
       }
     ],
     "answer_length": 1032
+  },
+  {
+    "timestamp": "2026-12-14T11:44:21.920Z",
+    "response_id": "bf927c33-8a12-4fed-9d4f-8d424da89cae",
+    "question": "where should i configure my webhook",
+    "question_length": 35,
+    "has_history": true,
+    "history_length": 6,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 5649,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "App Settings",
+        "product": "ip-pstn-webrtc",
+        "url": "/docs/ip-pstn-webrtc/api-reference/app-settings"
+      },
+      {
+        "title": "RCS Omnichannel API",
+        "product": "rcs-omnichannel",
+        "url": "/docs/rcs-omnichannel/api-reference/send-message"
+      },
+      {
+        "title": "App Settings",
+        "product": "ip-pstn-webrtc",
+        "url": "/docs/ip-pstn-webrtc/api-reference/app-settings"
+      },
+      {
+        "title": "App Settings",
+        "product": "ip-pstn-webrtc",
+        "url": "/docs/ip-pstn-webrtc/api-reference/app-settings"
+      }
+    ],
+    "answer_length": 1179
   }
 ]
