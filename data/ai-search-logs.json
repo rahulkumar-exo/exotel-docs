@@ -1509,5 +1509,39 @@
       }
     ],
     "answer_length": 1179
+  },
+  {
+    "timestamp": "2026-12-14T12:05:24.149Z",
+    "response_id": "b9bb8ee1-a562-4208-a91c-1e5018e8c04d",
+    "question": "IP-PSTN-WebRTC (App Settings)\nwhwre can i find this",
+    "question_length": 51,
+    "has_history": true,
+    "history_length": 6,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1321,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "Manage VN Allocations",
+        "product": "lead-assist-greenvn",
+        "url": "/docs/lead-assist-greenvn/api-reference/manage-allocations"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "Events Call Backs",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/events-callbacks"
+      }
+    ],
+    "answer_length": 809
   }
 ]
