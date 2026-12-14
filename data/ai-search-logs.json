@@ -1407,5 +1407,39 @@
       }
     ],
     "answer_length": 1786
+  },
+  {
+    "timestamp": "2026-12-14T10:01:28.756Z",
+    "response_id": "8573aa3e-7fa4-4eac-8fec-6c80d5e7361b",
+    "question": "### 2. Connect Incoming Calls to Users (Beta)\nIf you are using Exotel's Voice v3 APIs, you can handle incoming calls by connecting customers and users dynamically.\n* Documentation reference: /docs/voice-v3/api-reference/incoming-call\n* Note: This feature is currently in private beta and can be enabled on request.\ngive me curl for this",
+    "question_length": 336,
+    "has_history": true,
+    "history_length": 6,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 3025,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Incoming Call – Connecting Customer and User (Beta)",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/api-reference/incoming-call"
+      },
+      {
+        "title": "Incoming Call – Connecting Customer and User (Beta)",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/api-reference/incoming-call"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "Manage VN Allocations",
+        "product": "lead-assist-greenvn",
+        "url": "/docs/lead-assist-greenvn/api-reference/manage-allocations"
+      }
+    ],
+    "answer_length": 1862
   }
 ]
