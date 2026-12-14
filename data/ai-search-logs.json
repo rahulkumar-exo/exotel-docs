@@ -1373,5 +1373,39 @@
       }
     ],
     "answer_length": 1077
+  },
+  {
+    "timestamp": "2026-12-14T09:54:30.472Z",
+    "response_id": "350e0e19-dc85-4d5f-b13f-fd63e4cfdf45",
+    "question": "when a customer calls i shpuld be able to get that call on my application",
+    "question_length": 73,
+    "has_history": true,
+    "history_length": 6,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1933,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Connect Two Numbers",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/api-reference/connect-two-numbers"
+      },
+      {
+        "title": "Call Details",
+        "product": "contact-center",
+        "url": "/docs/contact-center/api-reference/call-details"
+      },
+      {
+        "title": "Call Legs (Beta)",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/api-reference/call-legs"
+      },
+      {
+        "title": "Program Incoming Call",
+        "product": "voice-v1",
+        "url": "/docs/voice-v1/api-reference/incoming-call"
+      }
+    ],
+    "answer_length": 1786
   }
 ]
