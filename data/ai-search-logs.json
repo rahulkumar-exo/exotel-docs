@@ -1271,5 +1271,39 @@
       }
     ],
     "answer_length": 1699
+  },
+  {
+    "timestamp": "2026-12-14T09:51:07.750Z",
+    "response_id": "d4f8074c-2a55-4159-9eb4-694ca5ad0b0d",
+    "question": "i have an application from there without opening exotel i want to directly do outbound and get inbound calls",
+    "question_length": 108,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1938,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Exotel CLI Command Reference",
+        "product": "cli",
+        "url": "/docs/cli/commands"
+      },
+      {
+        "title": "Exotel CLI Command Reference",
+        "product": "cli",
+        "url": "/docs/cli/commands"
+      },
+      {
+        "title": "Exotel CLI Troubleshooting",
+        "product": "cli",
+        "url": "/docs/cli/troubleshooting"
+      },
+      {
+        "title": "Exotel CLI",
+        "product": "cli",
+        "url": "/docs/cli/overview"
+      }
+    ],
+    "answer_length": 1671
   }
 ]
