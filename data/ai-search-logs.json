@@ -1543,5 +1543,39 @@
       }
     ],
     "answer_length": 809
+  },
+  {
+    "timestamp": "2026-12-14T12:07:34.438Z",
+    "response_id": "e3ca6b4a-839d-484d-8789-52251ebaae91",
+    "question": "tell me step by step how to get inbound calls directly to my retool application",
+    "question_length": 79,
+    "has_history": true,
+    "history_length": 6,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 2229,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Call Details (CCM)",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/api-reference/call-details"
+      },
+      {
+        "title": "SIP Trunking quickstart",
+        "product": "sip-trunking",
+        "url": "/docs/sip-trunking/quickstart"
+      },
+      {
+        "title": "Application Management",
+        "product": "ip-pstn-webrtc",
+        "url": "/docs/ip-pstn-webrtc/api-reference/applications"
+      },
+      {
+        "title": "Get Campaign Leads",
+        "product": "contact-center",
+        "url": "/docs/contact-center/api-reference/get-campaign-leads"
+      }
+    ],
+    "answer_length": 2205
   }
 ]
