@@ -1645,5 +1645,39 @@
       }
     ],
     "answer_length": 758
+  },
+  {
+    "timestamp": "2026-12-14T12:12:58.606Z",
+    "response_id": "c579ff82-df9e-4c50-88a4-64814035ec76",
+    "question": "For Voice v3 / Flows: Map your ExoPhone to a flow using the Connect applet pointing to your dynamic application URL or SIP endpoint.\n(Documentation path: /docs/voice-v3/api-reference/incoming-call)\ngive me this api documentation link",
+    "question_length": 233,
+    "has_history": true,
+    "history_length": 6,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1166,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Connect Applet setup for inbound SIP",
+        "product": "sip-trunking",
+        "url": "/docs/sip-trunking/connect-applet-inbound"
+      },
+      {
+        "title": "Manage VN Allocations",
+        "product": "lead-assist-greenvn",
+        "url": "/docs/lead-assist-greenvn/api-reference/manage-allocations"
+      },
+      {
+        "title": "Passthru Applet",
+        "product": "voice-v1",
+        "url": "/docs/voice-v1/applets/passthru"
+      },
+      {
+        "title": "API",
+        "product": "chatbot",
+        "url": "/docs/chatbot/api"
+      }
+    ],
+    "answer_length": 422
   }
 ]
