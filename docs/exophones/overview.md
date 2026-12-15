@@ -47,4 +47,4 @@ Each ExoPhone has specific capabilities:
 | Capability | Description |
 |-----------|-------------|
 | `voice` | Can make and receive voice calls |
-| `sms` | Can send and receive SMS |
+| `sms` | Can send SMS |

@@ -154,8 +154,8 @@ const useCases = [
     link: '/docs/use-cases/progressive-dialer',
   },
   {
-    title: 'Interactive SMS with Custom UI',
-    description: 'Create rich, interactive SMS experiences with custom UI elements and two-way messaging workflows.',
+    title: 'SMS with Delivery Tracking',
+    description: 'Send DLT-compliant SMS, track delivery with status callbacks, and show message status in a custom UI.',
     tags: ['SMS', 'Integrations'],
     link: '/docs/use-cases/interactive-sms',
   },

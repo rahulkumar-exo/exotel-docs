@@ -1,14 +1,14 @@
 ---
 id: sms-webhooks
 title: SMS Webhooks
-description: "Configure SMS webhooks on Exotel for real-time delivery callbacks and inbound messages -- URL setup, payload format, and security."
+description: "Configure SMS webhooks on Exotel for real-time delivery callbacks -- URL setup, payload format, and security."
 sidebar_label: SMS Webhooks
 sidebar_position: 13
 ---
 
 # SMS Webhooks
 
-Webhooks allow Exotel to push real-time SMS events to your server, including delivery status updates and inbound message notifications. This guide covers how to set up, secure, and process SMS webhooks.
+Webhooks allow Exotel to push real-time SMS events to your server, including delivery status updates. This guide covers how to set up, secure, and process SMS webhooks.
 
 ## What Are SMS Webhooks?
 
@@ -17,7 +17,6 @@ SMS webhooks are HTTP callbacks that Exotel sends to your configured endpoint wh
 | Event Type | Description | Trigger |
 |------------|-------------|---------|
 | **Delivery Status** | Status updates for outbound SMS | Message delivered, failed, or expired |
-| **Inbound SMS** | Customer replies to your messages | New inbound message received |
 
 ## Setting Up Webhooks
 
@@ -46,15 +45,6 @@ Configure a default webhook URL for all outbound SMS:
 3. Enter your **Status Callback URL**.
 4. Select the HTTP method (**POST** recommended).
 5. Save the settings.
-
-### Inbound SMS Webhook
-
-Configure the webhook for receiving customer replies:
-
-1. In the Exotel Dashboard, go to **Settings** > **SMS Settings** > **Inbound SMS**.
-2. Enter your **Inbound Webhook URL**.
-3. Select the HTTP method (**POST** recommended).
-4. Save.
 
 ## Webhook URL Requirements
 
@@ -111,29 +101,6 @@ Content-Type: application/x-www-form-urlencoded
 SmsSid=sms_def456&AccountSid=acct_123&From=EXOTL&To=%2B919876543210&Status=failed&DetailedStatus=FAILED_DND&DetailedStatusCode=30004&SentAt=2025-01-15T10%3A30%3A00%2B05%3A30&UpdatedAt=2025-01-15T10%3A30%3A01%2B05%3A30
 ```
 
-## Inbound SMS Webhook Payload
-
-When a customer sends an SMS to your Exotel number:
-
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `SmsSid` | string | Unique identifier for the inbound SMS |
-| `From` | string | Customer's phone number |
-| `To` | string | Your Exotel virtual number |
-| `Body` | string | Message content |
-| `DateCreated` | string | ISO 8601 timestamp |
-| `AccountSid` | string | Your Exotel account SID |
-
-### Example: Inbound Message
-
-```
-POST /webhooks/sms-inbound HTTP/1.1
-Host: your-server.com
-Content-Type: application/x-www-form-urlencoded
-
-SmsSid=inb_xyz789&AccountSid=acct_123&From=%2B919876543210&To=%2B911140XXXXXX&Body=YES&DateCreated=2025-01-15T10%3A35%3A00%2B05%3A30
-```
-
 ## Handling Webhooks
 
 ### Node.js (Express)
@@ -150,17 +117,6 @@ app.post('/webhooks/sms-status', (req, res) => {
 
   // Update your database with the delivery status
   updateSmsStatus(SmsSid, Status, DetailedStatus);
-
-  res.status(200).send('OK');
-});
-
-// Inbound SMS webhook
-app.post('/webhooks/sms-inbound', (req, res) => {
-  const { From, Body, SmsSid } = req.body;
-  console.log(`Inbound SMS from ${From}: ${Body}`);
-
-  // Process the inbound message asynchronously
-  processInboundSms(From, Body, SmsSid);
 
   res.status(200).send('OK');
 });
@@ -184,16 +140,6 @@ def sms_status():
 
     print(f"SMS {sms_sid} to {to_number}: {status} ({detailed})")
     update_sms_status(sms_sid, status, detailed)
-
-    return 'OK', 200
-
-@app.route('/webhooks/sms-inbound', methods=['POST'])
-def sms_inbound():
-    from_number = request.form.get('From')
-    body = request.form.get('Body')
-
-    print(f"Inbound from {from_number}: {body}")
-    process_inbound(from_number, body)
 
     return 'OK', 200
 ```
@@ -281,6 +227,5 @@ Use the generated HTTPS URL (e.g., `https://abc123.ngrok.io/webhooks/sms-status`
 ## Next Steps
 
 - [SMS Delivery Reports](/docs/sms-support/sms-delivery-reports) -- Understand delivery statuses
-- [Two-Way SMS](/docs/sms-support/two-way-sms) -- Build interactive SMS workflows
 - [SMS Status Codes](/docs/sms-support/sms-status-codes) -- Complete status code reference
 - [SMS API Reference](/docs/sms-api/overview) -- API documentation

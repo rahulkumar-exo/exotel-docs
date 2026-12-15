@@ -111,8 +111,7 @@ curl -u '<api_key>:<api_token>' -X PUT "https://api.exotel.com/v2/accounts/<acco
 For ExoPhones that support SMS:
 
 1. Enable SMS in the ExoPhone configuration
-2. Set an incoming SMS webhook URL to receive messages
-3. Configure the default Sender ID for outbound SMS
+2. Configure the default Sender ID for outbound SMS
 
 ## ExoPhone Billing
 

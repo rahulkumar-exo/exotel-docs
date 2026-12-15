@@ -547,7 +547,6 @@ const sidebars: SidebarsConfig = {
       collapsed: true,
       items: [
         'sms-support/bulk-sms',
-        'sms-support/two-way-sms',
         'sms-support/sms-webhooks',
         'sms-support/unicode-sms',
         'sms-support/long-sms',

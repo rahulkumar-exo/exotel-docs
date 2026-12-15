@@ -1,7 +1,7 @@
 ---
 sidebar_label: Overview
 title: "Use Cases & Implementation Guides"
-description: "Exotel implementation guides — dashboards, dialers, campaigns, and interactive SMS with code examples."
+description: "Exotel implementation guides — dashboards, dialers, campaigns, and SMS delivery tracking with code examples."
 sidebar_position: 0
 ---
 
@@ -71,9 +71,9 @@ End-to-end technical guide for building an account lifecycle communication syste
 
 ## Messaging
 
-### [Interactive SMS with Custom UI](/docs/use-cases/interactive-sms)
+### [SMS with Delivery Tracking](/docs/use-cases/interactive-sms)
 
-Build interactive SMS workflows with two-way customer communication. Send DLT-compliant messages, track delivery status, handle incoming replies via webhooks, and manage conversations through a simple web UI.
+Send DLT-compliant SMS, track delivery status through status callbacks, and show message status in a simple web UI.
 
 **APIs used:** SMS API, Status Callbacks
 
