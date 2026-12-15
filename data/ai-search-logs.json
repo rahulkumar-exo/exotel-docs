@@ -1789,5 +1789,13 @@
       }
     ],
     "answer_length": 1907
+  },
+  {
+    "timestamp": "2026-12-15T09:59:15.083Z",
+    "question": "can i connect by fastapi backend to this",
+    "question_length": 40,
+    "response_time_ms": 1811,
+    "error": "[GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent: [503 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "failed": true
   }
 ]
