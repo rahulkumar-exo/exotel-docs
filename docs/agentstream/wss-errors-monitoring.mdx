@@ -59,24 +59,79 @@ Path is case-sensitive: use `ActiveStreams` (not `activestreams`).
 
 ---
 
-## WSS close codes
+## Limits and concurrency {#limits-and-concurrency}
 
-| Code | Meaning | Common cause |
-|------|---------|--------------|
-| `1000` | Normal closure | Clean disconnect |
-| `1001` | Endpoint going away | Server restart |
-| `1002–1003` | Protocol / data error | Malformed frames |
-| `1006` | Abnormal closure | Network drop · TLS failure · server crash |
-| `1007–1009` | Payload / policy / size | Chunk out of bounds |
-| `1011` | Server error | Unhandled exception |
-| `1012–1013` | Restart / retry | Transient — retry |
+- **Concurrent streams:** `ThrottleLimit` in the [Active Stream Monitoring](#active-stream-monitoring) response is the most streams your account can run at once (`100` in the example above). `ActiveStreamCount` is how many are running now.
+- **Before a campaign:** compare your planned concurrent calls with `ThrottleLimit`. To raise it, contact Exotel support with your account SID and the peak concurrency you need.
+- **Handshake:** your endpoint must complete the WebSocket handshake within 5 seconds. Exotel makes one attempt and does not retry ([close and error behaviour](./websocket-protocol#close-and-error-behaviour)).
+- **Stream URL:** `wss://` (or `ws://` for local testing only; it is unencrypted), at most 600 characters. Never put credentials in a `ws://` URL.
 
-### `1006` checklist
+## WSS close codes {#wss-close-codes}
 
-1. WSS URL reachable from the public internet  
-2. TLS certificate valid for the hostname  
-3. Firewall allows Exotel egress IPs (ask support for the current list)  
-4. Handshake completes within ~10 s  
+WebSocket close codes are defined by [RFC 6455](https://datatracker.ietf.org/doc/html/rfc6455#section-7.4.1). Each code below has its own link, so you can share the exact entry.
+
+:::note Exotel closes without a close frame
+When a stream ends, Exotel sends `stop` and then closes the connection **without** a WebSocket close frame. Most libraries report that as `1006`. So `1006` right after a `stop` event is a normal end of call; only `1006` with **no** `stop` before it points to a problem.
+:::
+
+| Code | Meaning | Jump to |
+|------|---------|---------|
+| `1000` | Normal closure (sent by your side) | [1000](#1000) |
+| `1001` | Endpoint going away | [1001](#1001) |
+| `1002`, `1003` | Protocol or unsupported data | [1002 / 1003](#1002) |
+| `1006` | No close frame: normal after `stop`, a fault without it | [1006](#1006) |
+| `1007`, `1008`, `1009` | Invalid payload, policy violation, message too big | [1007–1009](#1007) |
+| `1011` | Server error | [1011](#1011) |
+| `1012`, `1013` | Service restart, try again later | [1012 / 1013](#1012) |
+
+### `1000` — Normal closure {#1000}
+
+**Cause:** your bot closed the connection cleanly. (When Exotel ends the stream it sends `stop` and closes without a close frame, which your library reports as [`1006`](#1006).)
+**Fix:** none. Log it as a normal end of call.
+
+### `1001` — Endpoint going away {#1001}
+
+**Cause:** your server is shutting down or restarting, or a load balancer closed the connection.
+**Fix:** drain connections before a deploy, and keep idle timeouts on proxies longer than your longest call.
+
+### `1002` / `1003` — Protocol or unsupported data {#1002}
+
+<a id="1003"></a>
+
+**Cause:** a malformed WebSocket frame, or a frame type the other side does not accept (for example binary frames where JSON text is expected).
+**Fix:** send every message as a JSON text frame, in the shapes listed in the [WebSocket protocol](./websocket-protocol).
+
+### `1006` — Abnormal closure {#1006}
+
+**Normal:** right after a `stop` event (reason `canceled or call ended`). Exotel ends every stream this way, and it also ends the session this way after a message it cannot parse.
+**A problem:** when no `stop` came first. The connection dropped: network loss, a TLS failure, a proxy timeout or a crashed bot process.
+**Fix:** check, in order:
+
+1. The `wss://` URL is reachable from the public internet.
+2. The TLS certificate is valid for the hostname and its chain is complete.
+3. Your firewall allows Exotel's egress IPs (ask support for the current list).
+4. The handshake completes within 5 seconds, including any cold start of your bot.
+
+If the handshake itself fails (no answer within 5 seconds, refused, or an HTTP error), your server sees no WebSocket at all: the stream fails, no events are sent, and Exotel does not retry.
+
+### `1007` / `1008` / `1009` — Invalid payload, policy, too big {#1007}
+
+<a id="1008"></a><a id="1009"></a>
+
+**Cause:** your server's WebSocket library rejected a frame: invalid UTF-8 or JSON, a message its policy rejects, or a frame larger than it accepts. (If **Exotel** cannot parse a message you sent, it ends the session with `stop` and you see [`1006`](#1006), not these codes.)
+**Fix:** validate messages before sending them. Send audio in multiples of 20 ms (about 100 ms per `media` event is recommended), and raise your server's maximum frame size if it is below that.
+
+### `1011` — Server error {#1011}
+
+**Cause:** an unhandled exception in the bot or its WebSocket library.
+**Fix:** catch errors per message so one bad event does not close the call, and check your server logs at the close timestamp.
+
+### `1012` / `1013` — Restart, try again later {#1012}
+
+<a id="1013"></a>
+
+**Cause:** a temporary condition on the side that closed the connection.
+**Fix:** treat the call as failed and retry it from your application. A live call cannot be reconnected to a new socket.
 
 ## Support payload
 

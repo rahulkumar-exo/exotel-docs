@@ -37,7 +37,7 @@ Exotel connects to your bot and sends JSON messages:
 |---|---|
 | `connected`, `start` (call details, your custom parameters), `media` (base64 audio), `dtmf`, `mark`, `stop` | `media` (base64 audio to play), `mark`, `clear` (stop playback when the caller interrupts) |
 
-Audio is **16-bit PCM, mono, 8 kHz** by default. Add `?sample-rate=16000` or `24000` to your URL for wideband. Send audio in chunks that are a multiple of 320 bytes (3.2 KB–100 KB). Full spec: [AgentStream WebSocket protocol](/docs/agentstream/websocket-protocol).
+Audio is **16-bit PCM, mono, 8 kHz** by default. Add `?sample-rate=16000` or `24000` to your URL for wideband. Send audio in multiples of 20 ms (320 bytes at 8 kHz); about 100 ms per message is recommended. Full spec: [AgentStream WebSocket protocol](/docs/agentstream/websocket-protocol).
 
 Ready-made bridges for OpenAI Realtime, ElevenLabs and others are in [github.com/exotel/Agent-Stream](https://github.com/exotel/Agent-Stream). While developing, expose a local bot with a tunnel such as `ngrok http 8080`.
 

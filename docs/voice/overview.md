@@ -24,7 +24,7 @@ If you have not placed a call yet, use the [quickstart](/docs/voice-v1/quickstar
 | Build a dynamic IVR in code (no dashboard) | [ExoML overview](/docs/exoml/overview) |
 | Control a live call leg (hold, play, gather) | [ExoML actions](/docs/exoml/actions) |
 | Look up a call after it ends | [Call Details](/docs/voice-v1/api-reference/call-details) |
-| Download a recording | [Voice Log Download](/docs/voice-v3/api-reference/voice-log-download) |
+| Download a recording | [Call Details](/docs/voice-v1/api-reference/call-details) (`RecordingUrl`) |
 
 ## How a call works
 
@@ -74,7 +74,6 @@ Each API page lists the host and path for that request.
 | [Call Details](/docs/voice-v1/api-reference/call-details) | GET | `/v1/Accounts/{account_sid}/Calls/{call_sid}` |
 | [Call Details (CCM)](/docs/voice-v3/api-reference/call-details) | GET | `/v3/accounts/{account_sid}/calls/{call_sid}` |
 | [Call legs](/docs/voice-v3/api-reference/call-legs) | GET | `/v3/accounts/{account_sid}/calls/{call_sid}/legs` |
-| [Voice logs](/docs/voice-v3/api-reference/voice-log-download) | GET | `/v3/accounts/{account_sid}/calls/{call_sid}/voice-logs` |
 | [Number metadata](/docs/voice-v1/api-reference/number-metadata) | GET | `/v1/Accounts/{account_sid}/Numbers/{number}` |
 | [Account balance](/docs/voice-v1/api-reference/balance) | GET | `/v1/Accounts/{account_sid}/Balance.json` |
 | [Status callback](/docs/voice-v1/api-reference/status-callback) | — | Webhook on your server |

@@ -145,6 +145,22 @@ DLT-related failures (23080-23083) are specific to **India** and occur when DLT 
 
 ---
 
+## AgentStream (WebSocket) Errors
+
+AgentStream connects a call to your bot over a WebSocket. Failures show up as a WebSocket close code on your server, or as a stream that never starts.
+
+| Symptom | Likely cause | How to fix |
+|---------|--------------|------------|
+| Stream never starts; no events reach your server | Handshake not completed within 5 s, refused, or answered with an HTTP error. Exotel makes one attempt and does not retry. | Check URL reachability and TLS: [handshake checks](/docs/agentstream/wss-errors-monitoring#1006) |
+| Socket closes with `1006` | Normal if a `stop` event came first (Exotel closes without a close frame). Without `stop`: network drop, TLS failure or proxy timeout. | [1006](/docs/agentstream/wss-errors-monitoring#1006) |
+| Session ends (`stop`, then `1006`) right after your bot sends a message | Message was not valid JSON, or a field had the wrong type (bidirectional) | [Message format](/docs/agentstream/websocket-protocol) |
+| New streams fail during a campaign | Concurrent streams at your account's `ThrottleLimit` | [Limits and concurrency](/docs/agentstream/wss-errors-monitoring#limits-and-concurrency) |
+| `404` code `1000` from `/legs/{leg_sid}/actions/start_stream` | Per-action URLs do not exist | Send ExoML to `/legs/{leg_sid}/actions`: [Programmable Voice](/docs/agentstream/programmable-voice) |
+
+All close codes, each with cause and fix: [WSS errors and monitoring](/docs/agentstream/wss-errors-monitoring#wss-close-codes).
+
+---
+
 ## Contact Center Error Codes
 
 ### Contact Upload Errors

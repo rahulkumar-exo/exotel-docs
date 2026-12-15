@@ -121,10 +121,6 @@ const config: Config = {
     },
     {
       tagName: 'link',
-      attributes: { rel: 'canonical', href: 'https://developer.exotel.com' },
-    },
-    {
-      tagName: 'link',
       attributes: { rel: 'icon', type: 'image/svg+xml', href: '/img/favicon.svg' },
     },
     {
@@ -321,6 +317,10 @@ const config: Config = {
         {
           title: 'More',
           items: [
+            {
+              label: 'Changelog',
+              to: '/docs/references/changelog',
+            },
             {
               label: 'Create Account',
               href: 'https://my.exotel.com/auth/register',

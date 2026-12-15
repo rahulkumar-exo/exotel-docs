@@ -37,18 +37,19 @@ Bidirectional streams allow two-way flow of voice data over a WebSocket. Exotel 
 
 ### Audio Format
 
-All audio payloads are sent as **raw/slin (16-bit, 8kHz, mono PCM little-endian)** encoded in **base64**.
+All audio payloads are **raw/slin (16-bit, mono PCM little-endian)** encoded in **base64**, at 8 kHz by default (16 kHz and 24 kHz are also supported). Field-level details are in the [WebSocket protocol](./websocket-protocol) reference.
 
 ### Chunk Size Requirements
 
+Applies to audio **you send** to Exotel (bidirectional). Audio Exotel sends you arrives as one 20 ms frame per `media` event.
+
 | Constraint | Value |
 |-----------|-------|
-| Minimum | 3.2 KB (100ms of data) |
-| Maximum | 100 KB |
-| Must be a multiple of | 320 bytes |
+| Recommended chunk | About 100 ms of audio per `media` event: 1,600 bytes at 8 kHz, 3,200 at 16 kHz, 4,800 at 24 kHz (before base64) |
+| Must be a multiple of | One 20 ms frame: 320 bytes at 8 kHz, 640 at 16 kHz, 960 at 24 kHz |
 
 :::warning
-Smaller chunks risk audio distortion. Larger chunks cause timeouts. Non-compliant sizes create gaps in audio playback.
+Exotel splits your audio into 20 ms frames and plays it in real time. Chunks that are not whole frames end in a short frame, which can be heard as a gap. Sending far ahead of playback can fill the buffer, and further `media` events are then dropped.
 :::
 
 ---
@@ -74,7 +75,7 @@ Contains stream metadata, call context, and any custom parameters.
 ```json
 {
   "event": "start",
-  "sequence_number": 1,
+  "sequence_number": "1",
   "stream_sid": "<stream_sid>",
   "start": {
     "stream_sid": "<stream_sid>",
@@ -87,9 +88,9 @@ Contains stream metadata, call context, and any custom parameters.
       "key2": "value2"
     },
     "media_format": {
-      "encoding": "raw",
+      "encoding": "base64",
       "sample_rate": "8000",
-      "bit_rate": "128"
+      "bit_rate": "128kbps"
     }
   }
 }
@@ -102,24 +103,24 @@ Audio data packets from the caller.
 ```json
 {
   "event": "media",
-  "sequence_number": 3,
+  "sequence_number": "3",
   "stream_sid": "<stream_sid>",
   "media": {
-    "chunk": 2,
-    "timestamp": "10",
+    "chunk": "2",
+    "timestamp": "40",
     "payload": "<base64_encoded_audio>"
   }
 }
 ```
 
-#### DTMF (Bidirectional only)
+#### DTMF
 
-Key press events from the caller.
+Key press events from the caller, on both stream types. With DTMF encryption enabled on your account, `digit` is encrypted; see [`dtmf`](./websocket-protocol#dtmf).
 
 ```json
 {
   "event": "dtmf",
-  "sequence_number": 1,
+  "sequence_number": "57",
   "stream_sid": "<stream_sid>",
   "dtmf": {
     "duration": "200",
@@ -135,26 +136,25 @@ Sent when the stream ends.
 ```json
 {
   "event": "stop",
-  "sequence_number": 10,
+  "sequence_number": "120",
   "stream_sid": "<stream_sid>",
   "stop": {
     "call_sid": "<call_sid>",
     "account_sid": "<account_sid>",
-    "reason": "stopped"
+    "reason": "canceled or call ended"
   }
 }
 ```
 
-`reason` values: `stopped` (applet ended) or `callended` (caller hung up).
+`reason` is free text. When the call or stream ends normally it is `"canceled or call ended"`; other values are possible. Log it, but do not branch on the exact text.
 
 #### Mark
 
-Notification that a previously sent audio chunk has finished playing.
+Notification that a previously sent audio chunk has finished playing. Exotel echoes back the `mark` you sent, without its own `sequence_number`.
 
 ```json
 {
   "event": "mark",
-  "sequence_number": 15,
   "stream_sid": "<stream_sid>",
   "mark": {
     "name": "<label>"
@@ -206,7 +206,7 @@ Remove all queued (unplayed) audio from the buffer. Useful for interrupting bot 
 ```
 
 :::tip
-Send audio in smaller chunks for more responsive Clear behavior — the Clear command only removes audio that hasn't started playing yet.
+Clear stops the audio that is playing at the next 20 ms frame and discards every `media` and `mark` you sent before it. Those marks are not echoed, so any mark you have not received back marks a part of the reply that was not heard in full.
 :::
 
 ---

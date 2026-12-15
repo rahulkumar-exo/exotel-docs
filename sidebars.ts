@@ -353,6 +353,7 @@ const sidebars: SidebarsConfig = {
         'agentstream/wss-errors-monitoring',
       ],
     },
+    'agentstream/voice-ai-partners',
     'agentstream/streamkit-cloud',
   ],
 

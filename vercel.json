@@ -234,6 +234,8 @@
     { "source": "/api/exovoice", "destination": "/docs/gen-ai/overview", "permanent": true },
     { "source": "/api/gen-ai", "destination": "/docs/gen-ai/overview", "permanent": true },
     { "source": "/api/genai", "destination": "/docs/gen-ai/overview", "permanent": true },
+    { "source": "/api/get-sip-inbound-destination-uri-of-trunk", "destination": "/docs/sip-trunking/dynamic-sip-trunking", "permanent": true },
+    { "source": "/api/get-sip-outbound-acl-of-trunk", "destination": "/docs/sip-trunking/dynamic-sip-trunking", "permanent": true },
 
     { "source": "/applet", "destination": "/docs/voice-v1/applets/connect", "permanent": true },
     { "source": "/applet/:path*", "destination": "/docs/voice-v1/applets/connect", "permanent": true },
