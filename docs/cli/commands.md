@@ -8,7 +8,7 @@ sidebar_position: 4
 
 # Command reference
 
-Generated from `exotel-cli` 0.2.0 (`exotel help <command>`). Run `exotel help <command>` for the version you have installed.
+Generated from `exotel-cli` 0.3.0 (`exotel help <command>`). Run `exotel help <command>` for the version you have installed.
 
 Markers: `$` billed, `~` changes live call routing, `!` cannot be undone. Every command that changes your account, and every marked one, asks for confirmation (or needs `--yes`); read-only commands never ask. Every command accepts `--json`, and the ones that call Exotel accept `--dry-run`.
 
@@ -81,7 +81,10 @@ Put a voice bot on a phone call. Three ways, all over WSS:
        starter: exotel events scaffold, without BOT_WSS it only acknowledges). The CLI follows the leg and sends
        <StartStream> on leg_answered; --no-follow if your endpoint sends it itself (the scaffold with BOT_WSS set). Exotel VoiceBot: --bot-id <id> instead of --stream-url.
       --listen <port> to let the CLI answer at your endpoint (StartStream within ~0.5 s of the answer);
-      --ws-proxy <bot port> serves the bot's WebSocket through the same port, so one tunnel covers both.)
+      --ws-proxy <bot port> serves the bot's WebSocket through the same port, so one tunnel covers both.
+      The local receiver is never open: EXOTEL_EVENTS_USER/PASS (Basic), or else a secret token the CLI adds to the
+      --events URL as https://<public>/<token>/…; --no-auth turns it off. With --ws-proxy, --stream-url must use the
+      --events host, and it carries the token in every mode except --no-auth (StartStream sends no Basic auth).)
      Inbound, no flow: exotel voice-ai inbound --number <LP DID> --stream-url wss://… --events https://<public>/events --listen <port> [--ws-proxy <bot port>]
 
 Your bot directly (standard):
@@ -218,7 +221,8 @@ exotel bridge leave --leg-sid <leg_sid>                                        (
 exotel bridge action --bridge-sid <bridge_sid> (--file flow.xml | --xml …)     (plays/records for everyone on the bridge)
 
 Events
-exotel events listen [--port 8080] [--log events.jsonl] [--ws-proxy <bot port>]   local receiver (+ bot WebSocket on the same port)
+exotel events listen [--port 8080] [--log events.jsonl] [--ws-proxy <bot port>] [--no-auth]   local receiver (+ bot WebSocket on the same port);
+  needs EXOTEL_EVENTS_USER/PASS (Basic) or a secret path https://<tunnel>/<token>/ (token generated once, or EXOTEL_EVENTS_TOKEN)
 exotel events scaffold --lang node|python [--dir .]          starter endpoint code
 ```
 
@@ -259,7 +263,8 @@ exotel bridge leave --leg-sid <leg_sid>                                        (
 exotel bridge action --bridge-sid <bridge_sid> (--file flow.xml | --xml …)     (plays/records for everyone on the bridge)
 
 Events
-exotel events listen [--port 8080] [--log events.jsonl] [--ws-proxy <bot port>]   local receiver (+ bot WebSocket on the same port)
+exotel events listen [--port 8080] [--log events.jsonl] [--ws-proxy <bot port>] [--no-auth]   local receiver (+ bot WebSocket on the same port);
+  needs EXOTEL_EVENTS_USER/PASS (Basic) or a secret path https://<tunnel>/<token>/ (token generated once, or EXOTEL_EVENTS_TOKEN)
 exotel events scaffold --lang node|python [--dir .]          starter endpoint code
 ```
 
@@ -354,7 +359,7 @@ exotel docs search <words> | docs show <url>           search/read developer.exo
 ## All commands
 
 ```text
-exotel 0.2.0 — Exotel from the terminal, built for coding agents
+exotel 0.3.0 — Exotel from the terminal, built for coding agents
 
 NOT SURE WHICH API?
   exotel ask "connect my OpenAI bot to a phone call"     recommends the API, the command and the gotchas
@@ -418,9 +423,9 @@ EVERYTHING ELSE
   Every command that changes your account (and every marked one) asks first: --yes (or a "y" at the
   prompt). Without it the CLI stops with exit code 3. Read-only commands never ask.
 
-FLAGS   --json  --dry-run  --yes/-y  --force
+FLAGS   --json  --dry-run  --yes/-y  --force  --allow-custom-host (send credentials to a non-Exotel host; not for "mcp proxy")
 EXIT    0 ok · 1 error · 2 usage · 3 confirmation needed · 4 not logged in
 ENV     EXOTEL_ACCOUNT_SID EXOTEL_API_KEY EXOTEL_API_TOKEN EXOTEL_API_BASE_URL EXOTEL_CALLER_ID
-        EXOTEL_AUTH_JSON EXOTEL_MCP_URL EXOTEL_CONFIG_DIR
-        EXOTEL_ALLOW_CUSTOM_HOST=1 (credentials go only to https://*.exotel.com / *.exotel.in otherwise)
+        EXOTEL_AUTH_JSON EXOTEL_MCP_URL (Exotel hosts only for "mcp proxy") EXOTEL_CONFIG_DIR
+        (credentials go only to https://*.exotel.com / *.exotel.in unless --allow-custom-host is passed)
 ```

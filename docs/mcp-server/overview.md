@@ -23,7 +23,7 @@ Server info:
 | Protocol version | `2025-06-18` |
 | Tools | CPaaS, call control (Legs API), VoiceBot, and Conversational Intelligence |
 | Resources | 19 API reference documents your agent can pull into context |
-| Prompts | 22 pre-built prompt templates for common workflows |
+| Prompts | 19 pre-built prompt templates for common workflows |
 
 Open source reference implementation: [github.com/exotel/ExotelMCP](https://github.com/exotel/ExotelMCP).
 

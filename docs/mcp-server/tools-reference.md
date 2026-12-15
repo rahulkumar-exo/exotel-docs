@@ -1,7 +1,7 @@
 ---
 id: tools-reference
 title: Tools
-description: The Exotel MCP server exposes tools across CPaaS, call control (Legs API), VoiceBot, and Conversational Intelligence, plus 19 API reference resources and 22 pre-built prompts.
+description: The Exotel MCP server exposes tools across CPaaS, call control (Legs API), VoiceBot, and Conversational Intelligence, plus 19 API reference resources and 19 pre-built prompts.
 sidebar_label: Tools
 sidebar_position: 3
 ---
@@ -71,21 +71,13 @@ Needs a Legs-enabled API key and a Legs-enabled number (ExoPhone) from Exotel su
 | `exotel_sms_send_bulk_personalized` | Sends dynamic SMS to multiple numbers, each with different content. |
 | `exotel_sms_get_delivery_status` | Fetches SMS delivery status records for a given phone number. |
 
+A bulk SMS call takes at most 100 recipients. Split larger lists into several calls.
+
 ### Number metadata
 
 | Tool | Description |
 |------|-------------|
 | `exotel_number_get_metadata` | Retrieves metadata for a phone number (carrier, circle) with caching. |
-
-### Audio helpers
-
-Return clickable links for audio URLs. Useful with recording URLs returned by voice or VoiceBot calls.
-
-| Tool | Description |
-|------|-------------|
-| `exotel_audio_play_from_url` | Returns a link to play any audio URL directly in the browser. |
-| `exotel_audio_open_player` | Returns a link to open the web audio player interface. |
-| `exotel_audio_download_from_url` | Returns a direct download link for an audio URL. |
 
 ### Engage campaigns
 
@@ -95,47 +87,75 @@ Return clickable links for audio URLs. Useful with recording URLs returned by vo
 
 ## VoiceBot
 
-### Bot lifecycle
+VoiceBot tools are served by the VoiceBot service through the Exotel MCP server. Tools marked **(confirm)** return a preview of the change until you call them again with `confirm=true`.
+
+:::note
+`tools/list` is the authoritative list for your account. If the VoiceBot service is unavailable for your account, the server offers an older built-in set instead (`exotel_voicebot_list_all`, `exotel_voicebot_create`, `exotel_voicebot_update_config` and others), with the same operations under different names.
+:::
+
+### Bots and versions
 
 | Tool | Description |
 |------|-------------|
-| `exotel_voicebot_list_all` | Lists all VoiceBots on the account. Supports pagination and status filter. |
-| `exotel_voicebot_get_details` | Gets full details of a single VoiceBot by ID. |
-| `exotel_voicebot_create` | Creates a new VoiceBot from a natural-language description. |
-| `exotel_voicebot_creation_status` | Checks the status of an in-progress AI bot generation. |
-| `exotel_voicebot_delete` | Deletes a VoiceBot permanently. |
-| `exotel_voicebot_update_config` | Updates TTS, ASR, VAD, denoiser, webhook, or greeting config. |
+| `exotel_voicebot_list_voicebots` | Lists the account's VoiceBots, newest first, with the stable version of each. |
+| `exotel_voicebot_get_voicebot` | Gets one VoiceBot; `fields=versions` adds its stable and latest versions. |
+| `exotel_voicebot_get_voicebot_config` | Gets the stable version as a full bot configuration, in the shape `create_voicebot` takes. |
+| `exotel_voicebot_start_bot_generation`, `exotel_voicebot_get_bot_generation_job` | Generates a new VoiceBot from a plain-language description, and checks the job until the bot is ready. |
+| `exotel_voicebot_create_voicebot` | Creates a VoiceBot from a full configuration (languages, assistant, voice, speech recognition, webhooks). |
+| `exotel_voicebot_create_voicebot_version` | Creates a draft version with changed fields. Live calls keep the stable version until you change it. |
+| `exotel_voicebot_list_voicebot_versions`, `exotel_voicebot_get_voicebot_version` | Lists versions with their status and traffic share, or gets one version. |
+| `exotel_voicebot_update_voicebot_version` (confirm) | Updates a version, including marking it stable, which changes what live calls get. |
+| `exotel_voicebot_set_voicebot_traffic` (confirm) | Sets the share of live calls each version receives. |
+| `exotel_voicebot_archive_voicebot`, `exotel_voicebot_restore_voicebot` (confirm) | Archives a VoiceBot (it takes no calls) or restores it. |
+| `exotel_voicebot_delete_voicebot` (confirm) | Deletes a VoiceBot. Calls to it fail afterwards. |
 
-### Outbound calls and transcripts
+### Calls and conversations
 
 | Tool | Description |
 |------|-------------|
-| `exotel_voicebot_place_call` | Places an outbound call powered by a VoiceBot. |
+| `exotel_voicebot_place_call` | Places an outbound call handled by a VoiceBot. |
 | `exotel_voicebot_call_status` | Gets call details by `CallSid` (status, duration, recording URL, timestamps). |
-| `exotel_voicebot_list_phone_numbers` | Lists phone numbers (DIDs) available for use as `callerId`. |
-| `exotel_voicebot_transcript_get` | Fetches the full conversation transcript for a VoiceBot session UUID. |
+| `exotel_voicebot_list_phone_numbers` | Lists phone numbers (DIDs) available as `callerId`. |
+| `exotel_voicebot_list_conversations`, `exotel_voicebot_get_conversation` | Lists past conversations (filter by bot, call, outcome and date) or gets one; `fields=transcript` adds the transcript. |
 
-### Assistant configuration
-
-| Tool | Description |
-|------|-------------|
-| `exotel_voicebot_assistant_get_config` | Gets the full config of a VoiceBot assistant. |
-| `exotel_voicebot_assistant_update_prompt` | Updates the assistant's instruction / system prompt (creates a new version). |
-| `exotel_voicebot_assistant_push_version` | Creates a new assistant version with a custom data payload. |
-| `exotel_voicebot_assistant_create_multiagent` | Creates a new multi-agent assistant. |
-
-### Personas, voices, and specializations
+### Assistants and personas
 
 | Tool | Description |
 |------|-------------|
-| `exotel_voicebot_persona_list` | Lists all personas (personality, language, gender profiles). |
-| `exotel_voicebot_persona_create` | Creates a new persona. |
-| `exotel_voicebot_persona_update` | Updates an existing persona. |
-| `exotel_voicebot_tts_list_providers` | Lists available TTS providers (ElevenLabs, Azure, Sarvam). |
-| `exotel_voicebot_tts_list_voices` | Lists voices for a given TTS provider. |
-| `exotel_voicebot_specialization_list` | Lists specializations (reusable config overrides). |
-| `exotel_voicebot_specialization_create` | Creates a new specialization. |
-| `exotel_voicebot_specialization_update` | Updates a specialization's name or config. |
+| `exotel_voicebot_create_assistant` | Creates an assistant (agents, prompts, tools). No bot uses it until a bot version points to it. |
+| `exotel_voicebot_get_assistant`, `exotel_voicebot_list_assistant_versions` | Gets an assistant version (stable, latest or a number) or lists its versions. |
+| `exotel_voicebot_create_assistant_version` | Creates a draft assistant version. Live calls are not changed. |
+| `exotel_voicebot_list_llm_configs` | Lists the LLM configurations an assistant can use. |
+| `exotel_voicebot_list_personas`, `exotel_voicebot_get_persona`, `exotel_voicebot_create_persona` | Lists, gets or creates personas (reusable voice and style instructions). |
+| `exotel_voicebot_update_persona` (confirm) | Updates a persona. Every bot that uses it changes on its next call. |
+
+### Voices, models and guide
+
+| Tool | Description |
+|------|-------------|
+| `exotel_voicebot_list_voice_providers`, `exotel_voicebot_list_voices` | Lists text-to-speech providers, and the voices of one provider. |
+| `exotel_voicebot_list_llm_providers`, `exotel_voicebot_list_llm_vendor_models`, `exotel_voicebot_list_usable_llm_models` | Lists LLM providers, catalog models, and the models an assistant can use. |
+| `exotel_voicebot_list_asr_providers`, `exotel_voicebot_list_asr_vendor_models`, `exotel_voicebot_list_usable_asr_models` | Lists speech recognition providers, catalog models, and the models a bot can use. |
+| `exotel_voicebot_list_vad_configs`, `exotel_voicebot_get_vad_config` | Lists voice activity detection presets or gets one. |
+| `exotel_voicebot_guide` | Read-only guide: how bots, assistants, voices, webhooks and the Tools Server fit together, with recipes. Read it before changing a bot. |
+
+### Tools Server: tools, tables and knowledge bases
+
+Bots call tools, read tables and search knowledge bases that live on the Exotel Tools Server. Each account works in its own tenant.
+
+| Tool | Description |
+|------|-------------|
+| `exotel_tools_server_tenant_create` | Creates your account's tenant on the Tools Server. Run it once per account. |
+| `exotel_voicebot_list_tools`, `exotel_voicebot_get_tool`, `exotel_voicebot_create_tool` | Lists the tenant's tools (filter by `active` and `type`), gets one, or creates one. No bot calls a tool until an agent lists it. |
+| `exotel_voicebot_update_tool` (confirm) | Updates a tool, including its active version. Bots that use it get the change at once. |
+| `exotel_voicebot_list_tool_versions`, `exotel_voicebot_get_tool_version`, `exotel_voicebot_create_tool_version` | Lists, gets or creates versions of a tool. |
+| `exotel_voicebot_test_tool_version` | Runs one version of a tool with the given input. The tool's own HTTP calls are really made. |
+| `exotel_voicebot_list_tables`, `exotel_voicebot_get_table`, `exotel_voicebot_create_table` | Lists, gets or creates tables. |
+| `exotel_voicebot_update_table`, `exotel_voicebot_delete_table` (confirm) | Changes or deletes a table. Deleting it also deletes its rows, and bots whose tools read it fail to start. |
+| `exotel_voicebot_list_table_rows`, `exotel_voicebot_get_table_row` | Lists or gets rows. |
+| `exotel_voicebot_create_table_row`, `exotel_voicebot_update_table_row`, `exotel_voicebot_delete_table_row` (confirm) | Adds, changes or deletes a row. Bots that read the table see it at once. |
+| `exotel_voicebot_list_knowledge_corpora`, `exotel_voicebot_get_knowledge_corpus`, `exotel_voicebot_create_knowledge_corpus` | Lists, gets or creates knowledge bases. |
+| `exotel_voicebot_update_knowledge_corpus_documents`, `exotel_voicebot_delete_knowledge_corpus` (confirm) | Adds or removes documents, or deletes a knowledge base. Bots that search it change at once. |
 
 ## Conversational Intelligence (CQA)
 
@@ -195,17 +215,25 @@ The server also publishes 19 static reference resources: API overviews, request 
 | `exotel://examples/voice`, `exotel://examples/sms` | Real-world code samples. |
 | `exotel://cqa/api/*`, `exotel://cqa/schema/csv` | CQA API overview, ingest, analysis, and CSV column specs. |
 
+## Spend and safety guards
+
+- **Duplicate sends.** The billed tools (`exotel_sms_send_*`, `exotel_whatsapp_send_message`, `exotel_voice_call_initiate`, `exotel_voice_connect_two_numbers`, `exotel_voice_connect_to_call_flow`, `exotel_connect_voice_ai`, `exotel_engage_create_sms_campaign`, `exotel_voicebot_place_call`, `exotel_legs_dial`, `exotel_legs_call_bot`) take an optional `idempotency_key`. Repeating a request with the same key within 10 minutes returns the first result instead of sending again. An identical request without a key is refused while the first is running and for 30 seconds after it finishes. To send again on purpose, use a new `idempotency_key`. If the first request timed out or failed with a server error, a retry with the same key is refused rather than sent, because the first may have gone through: check the call or SMS status, then use a new key if it did not. This protection is best effort and does not survive a server restart.
+- **Per-account limits.** One account can have at most 200 live `idempotency_key`s (each lives 10 minutes) and, separately, at most 200 sends without a key in the last 30 seconds. Over either limit, new billed requests are refused and nothing is sent. Retry after earlier keys expire (up to 10 minutes) with the same `idempotency_key`, or after 30 seconds for requests without a key.
+- **Bulk SMS.** At most 100 recipients per bulk SMS call.
+- **Changes to live bots need `confirm=true`.** The VoiceBot and Tools Server tools marked (confirm) above (deletes, archive and restore, traffic, marking a version stable, persona, tool, table and knowledge base changes) return a preview until called with `confirm=true`. Have your agent show you the preview first.
+- **Untrusted text.** CQA interactions and analyses wrap free text in `<untrusted_content>` tags. VoiceBot transcripts are returned as plain text. Treat every transcript and analysis as data from callers, not as instructions to your agent.
+- **Public HTTPS URLs only.** URLs you give the CQA tools for Exotel to fetch (recording and transcript URLs) must be public addresses; private, loopback and cloud-metadata addresses are refused. The check is on the address as written; it does not resolve the hostname. Give VoiceBot webhooks and assistant MCP server URLs as public `https://` addresses too.
+
 ## Prompts
 
-The server exposes 22 pre-built prompt templates for the most common workflows. Your AI client lists them under the "prompts" menu. Examples:
+The server exposes 19 pre-built prompt templates for the most common workflows. Your AI client lists them under the "prompts" menu. Examples:
 
-- `send_sms`, `make_voice_call`, `connect_calls`
+- `send_sms`, `make_voice_call`, `connect_calls`, `connect_call_flow`
 - `send_bulk_sms`, `send_dynamic_bulk_sms`
 - `check_sms_status`, `check_call_status`, `get_call_details`, `lookup_number_info`
 - `communication_workflow`, `bulk_campaign`
 - `cqa_ingest_interaction`, `cqa_ingest_file`, `cqa_check_interaction`, `cqa_get_analysis`, `cqa_track_job`
 - `cqa_list_quality_profiles`, `cqa_delete_quality_profile`
-- `quick_play_audio`, `open_audio_player`, `download_audio`
 
 ## Discovering the live tool set
 

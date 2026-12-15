@@ -16,12 +16,12 @@ sidebar_position: 2
 
 **What the agent does:**
 
-1. Calls `exotel_voicebot_create` with a natural-language description of the bot. The platform generates the assistant, its system prompt, a TTS voice, and default settings.
-2. Polls `exotel_voicebot_creation_status` every few seconds until the bot is ready.
+1. Calls `exotel_voicebot_start_bot_generation` with a natural-language description of the bot. The platform generates the assistant, its system prompt, a TTS voice, and default settings.
+2. Polls `exotel_voicebot_get_bot_generation_job` every few seconds until the bot is ready.
 3. Calls `exotel_voicebot_list_phone_numbers` to pick a `caller_id`.
 4. Calls `exotel_voicebot_place_call` with the bot ID and target number.
 5. Polls `exotel_voicebot_call_status` until the call ends.
-6. Calls `exotel_voicebot_transcript_get` with the session UUID and pastes the transcript back in chat.
+6. Calls `exotel_voicebot_list_conversations` with the bot ID and `fields=transcript`, and pastes the transcript back in chat.
 
 Credentials required: VoiceBot fields plus the reused CPaaS `calls_*` fields for outbound dialing. See [Overview → VoiceBot](/docs/mcp-server/overview#voicebot).
 
@@ -50,8 +50,7 @@ Failures come back with the DLT reason attached (invalid template, opted-out DND
 
 1. Calls `exotel_voice_connect_two_numbers` with `record=true`.
 2. Polls `exotel_voice_get_single_call_details` on the returned `CallSid` until `Status` is `completed`.
-3. Extracts `RecordingUrl` from the response.
-4. Wraps it with `exotel_audio_play_from_url` so you get an in-browser player, and `exotel_audio_download_from_url` for the raw file.
+3. Extracts `RecordingUrl` from the response and gives you the link.
 
 The `CallSid` is your reference for everything downstream: quality analysis, callback event lookup, refund disputes.
 
@@ -98,6 +97,6 @@ A customer says an agent promised a refund this morning. Before you call them ba
 
 1. Calls `exotel_voice_search_callbacks_by_number` or `exotel_voice_get_bulk_call_details` with that number and today's date.
 2. Picks the matching inbound call and calls `exotel_voice_get_single_call_details`.
-3. If a recording exists, wraps the URL with `exotel_audio_play_from_url`.
+3. If a recording exists, gives you its `RecordingUrl`.
 
 See the [tools reference](/docs/mcp-server/tools-reference) for the full menu.
