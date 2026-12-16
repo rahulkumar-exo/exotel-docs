@@ -1933,5 +1933,39 @@
       }
     ],
     "answer_length": 908
+  },
+  {
+    "timestamp": "2026-12-16T07:48:19.016Z",
+    "response_id": "6b9fb0b5-491a-42c5-8ec8-d0a34afd88ab",
+    "question": "Hello Exotel Team,\n\nWe are developing Vetuku.in, an AI-powered recruitment and talent outsourcing platform, and would like to integrate Exotel's AgentStream / Voice AI capabilities.\n\nOur use case is automated outbound recruitment screening calls.\n\nWe need clarification on the following:\n\n1. Is AgentStream direct outbound calling enabled for our account?\n2. Can you enable access to `exotel_connect_voice_ai`, `exotel_voicebot_place_call` and `exotel_legs_call_bot`?\n3. Please share the exact API en",
+    "question_length": 1342,
+    "has_history": true,
+    "history_length": 4,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 4359,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Exotel CLI Troubleshooting",
+        "product": "cli",
+        "url": "/docs/cli/troubleshooting"
+      },
+      {
+        "title": "Manage VN Allocations",
+        "product": "lead-assist-greenvn",
+        "url": "/docs/lead-assist-greenvn/api-reference/manage-allocations"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "Tools",
+        "product": "mcp-server",
+        "url": "/docs/mcp-server/tools-reference"
+      }
+    ],
+    "answer_length": 2457
   }
 ]
