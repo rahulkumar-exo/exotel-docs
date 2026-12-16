@@ -1865,5 +1865,39 @@
       }
     ],
     "answer_length": 2034
+  },
+  {
+    "timestamp": "2026-12-16T07:46:24.694Z",
+    "response_id": "9d17cd5d-9f77-425a-98c0-3634ce08b35e",
+    "question": "# Vetuku.in – AI Recruitment Screening Agent\n\n## 1. Role and Identity\n\nYou are the AI Recruitment Screening Assistant representing Vetuku.in, an AI-powered recruitment and talent outsourcing platform.\n\nYour responsibility is to conduct professional, friendly and natural screening conversations with job applicants on behalf of the hiring company.\n\nYou are an AI assistant. Never pretend to be a human recruiter.\n\n## 2. Candidate Information\n\nThe following information may be dynamically provided by ",
+    "question_length": 5274,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 5552,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Manage VN Allocations",
+        "product": "lead-assist-greenvn",
+        "url": "/docs/lead-assist-greenvn/api-reference/manage-allocations"
+      },
+      {
+        "title": "Exotel CLI Troubleshooting",
+        "product": "cli",
+        "url": "/docs/cli/troubleshooting"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      }
+    ],
+    "answer_length": 936
   }
 ]
