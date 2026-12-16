@@ -1899,5 +1899,39 @@
       }
     ],
     "answer_length": 936
+  },
+  {
+    "timestamp": "2026-12-16T07:47:23.633Z",
+    "response_id": "73d441dd-becb-4cf9-8698-f21d9db8e05b",
+    "question": "Implement Vetuku AI Recruitment Calling using Exotel AgentStream.\n\nRequirements:\n\n1. Integrate Exotel's Connect Voice AI API for outbound calls.\n2. Build a public, secure WebSocket endpoint in FastAPI for bidirectional AgentStream audio.\n3. Implement the Exotel AgentStream protocol, including connected, start, media and stop events.\n4. Use Gemini as the LLM, with configurable STT and TTS providers supporting English, Telugu and Hindi.\n5. Inject candidate ID, candidate name, company, job title an",
+    "question_length": 1566,
+    "has_history": true,
+    "history_length": 2,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 4112,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Exotel CLI Troubleshooting",
+        "product": "cli",
+        "url": "/docs/cli/troubleshooting"
+      },
+      {
+        "title": "Configure Exotel's WhatsApp Cloud Integration with LeadSquared",
+        "product": "integrations",
+        "url": "/docs/integrations/leadsquared-whatsapp"
+      },
+      {
+        "title": "Tools",
+        "product": "mcp-server",
+        "url": "/docs/mcp-server/tools-reference"
+      },
+      {
+        "title": "IP-PSTN Intermix - Customer Onboarding and WebRTC SDK Integration",
+        "product": "integrations",
+        "url": "/docs/integrations/webrtc-sdk"
+      }
+    ],
+    "answer_length": 908
   }
 ]
