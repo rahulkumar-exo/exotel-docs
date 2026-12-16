@@ -66,8 +66,7 @@ You can also purchase ExoPhones programmatically using the [ExoPhones API](/docs
 1. Go to **ExoPhones** in the dashboard.
 2. Click on the ExoPhone you want to configure.
 3. Under **Incoming Call Flow**, select the call flow to handle incoming calls.
-4. Under **Incoming SMS Flow**, optionally configure SMS handling.
-5. Click **Save**.
+4. Click **Save**.
 
 ![ExoPhone Configuration](/img/call-support/exophone-configuration.png)
 
@@ -102,7 +101,6 @@ Each ExoPhone has specific capabilities depending on its type:
 |---|---|---|---|
 | Receive incoming calls | Yes | Yes | Yes |
 | Make outbound calls | Yes | Yes | Limited |
-| Receive SMS | Yes | Yes | No |
 | Send SMS | Yes | Yes | No |
 | Use as caller ID | Yes | Yes | Yes |
 

@@ -48,13 +48,13 @@ You can manage ExoPhones through the [ExoPhones API](/docs/exophones/overview) o
 | **Format** | City STD code + number | 10-digit mobile format |
 | **Inbound calls** | Yes | Yes |
 | **Outbound calls** | Yes (caller ID) | Yes (caller ID) |
-| **SMS sending** | Limited (sender ID based) | Yes (two-way SMS) |
+| **SMS sending** | Limited (sender ID based) | Yes |
 | **Number masking** | Not typically used | Commonly used for Lead Assist |
 | **Caller perception** | Business/office number | Personal/mobile number |
 | **Monthly rental** | Lower | Higher |
 
 :::tip
-Use landline DID numbers for IVR and customer support lines. Use virtual mobile numbers when you need two-way SMS or number masking (such as connecting customers to delivery drivers without revealing personal numbers).
+Use landline DID numbers for IVR and customer support lines. Use virtual mobile numbers when you need number masking (such as connecting customers to delivery drivers without revealing personal numbers).
 :::
 
 ---

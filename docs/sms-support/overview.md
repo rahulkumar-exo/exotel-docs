@@ -50,7 +50,6 @@ Promotional SMS cannot be delivered to numbers registered on the National Do Not
 - **Bulk Messaging** -- Send the same or unique messages to up to 100 recipients in a single API call.
 - **URL Shortening** -- Shorten and track links within your SMS messages.
 - **Unicode Support** -- Send messages in Hindi, Tamil, and other regional languages.
-- **Two-Way SMS** -- Receive inbound SMS and build interactive workflows.
 
 ## Prerequisites
 

@@ -1,43 +1,42 @@
 ---
-sidebar_label: Interactive SMS
-title: "Interactive SMS with Custom UI"
-description: Build two-way interactive SMS workflows with delivery tracking and a web UI for managing conversations using the Exotel SMS API.
+sidebar_label: SMS delivery tracking
+title: "SMS with Delivery Tracking"
+description: Send SMS with the Exotel SMS API, track delivery status through status callbacks, and expose message status to a web UI.
 sidebar_position: 5
 ---
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# Interactive SMS with Custom UI
+# SMS with Delivery Tracking
 
-Build interactive SMS workflows with two-way customer communication, status tracking, and a simple web UI for managing conversations.
+Send SMS to customers, track each message through status callbacks, and expose message status to a simple web UI.
 
 **Tags:** SMS, Integrations
 
 ## What You'll Build
 
-An interactive SMS system that:
+An SMS system that:
 
 - Sends SMS messages using the Exotel SMS API with DLT compliance
 - Tracks delivery status via status callbacks
-- Receives and processes incoming SMS replies via webhooks
-- Provides a simple web interface for managing SMS conversations
+- Provides a simple API for a web interface that shows message status
 
 ```
 ┌────────────────────────────────────────────────────────────┐
-│  SMS Conversations                                         │
+│  SMS Messages                                              │
 │                                                            │
 │  ┌──────────────────────────────────────────────────┐      │
 │  │ +919876543210 — Ravi Kumar               2 msgs  │      │
-│  │ Last: "Yes, I confirm my appointment"    2m ago  │      │
+│  │ Last: Delivered                          2m ago  │      │
 │  ├──────────────────────────────────────────────────┤      │
 │  │ +919876543211 — Priya Sharma             3 msgs  │      │
-│  │ Last: "Can you reschedule to 4 PM?"      15m ago │      │
+│  │ Last: Sent                              15m ago  │      │
 │  ├──────────────────────────────────────────────────┤      │
 │  │ +919876543212 — Amit Patel               1 msg   │      │
-│  │ Last: Delivered (no reply)               1h ago  │      │
+│  │ Last: Failed (DND)                       1h ago  │      │
 │  └──────────────────────────────────────────────────┘      │
 │                                                            │
-│  [Send New Message]  [Export Conversations]                 │
+│  [Send New Message]  [Export Messages]                     │
 └────────────────────────────────────────────────────────────┘
 ```
 
@@ -107,7 +106,7 @@ async function sendSms({ to, body, from, dltEntityId, dltTemplateId, callbackUrl
 // Example: Send an appointment confirmation
 const result = await sendSms({
   to: '+919876543210',
-  body: 'Your appointment is confirmed for Jan 20 at 3 PM. Reply YES to confirm or NO to cancel.',
+  body: 'Your appointment is confirmed for Jan 20 at 3 PM. Thank you for choosing Acme Clinic.',
   from: 'EXOTEL',
   dltEntityId: '1234567890123456789',
   dltTemplateId: '9876543210987654321',
@@ -165,7 +164,7 @@ def send_sms(to, body, sender=None, dlt_entity_id=None, dlt_template_id=None, ca
 # Example: Send an appointment confirmation
 result = send_sms(
     to="+919876543210",
-    body="Your appointment is confirmed for Jan 20 at 3 PM. Reply YES to confirm or NO to cancel.",
+    body="Your appointment is confirmed for Jan 20 at 3 PM. Thank you for choosing Acme Clinic.",
     sender="EXOTEL",
     dlt_entity_id="1234567890123456789",
     dlt_template_id="9876543210987654321",
@@ -191,18 +190,18 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// In-memory conversation store (use a database in production)
-const conversations = new Map();
+// In-memory message log per recipient (use a database in production)
+const messageLogs = new Map();
 
-function getOrCreateConversation(phoneNumber) {
-  if (!conversations.has(phoneNumber)) {
-    conversations.set(phoneNumber, {
+function getOrCreateLog(phoneNumber) {
+  if (!messageLogs.has(phoneNumber)) {
+    messageLogs.set(phoneNumber, {
       phoneNumber,
       messages: [],
       lastActivity: null,
     });
   }
-  return conversations.get(phoneNumber);
+  return messageLogs.get(phoneNumber);
 }
 
 // SMS status callback webhook
@@ -211,9 +210,9 @@ app.post('/webhook/sms-status', (req, res) => {
 
   console.log(`[SMS Status] ${SmsSid} to ${To}: ${Status} (${DetailedStatus})`);
 
-  // Update the message status in the conversation
-  const convo = getOrCreateConversation(To);
-  const message = convo.messages.find((m) => m.sid === SmsSid);
+  // Update the message status in the log
+  const log = getOrCreateLog(To);
+  const message = log.messages.find((m) => m.sid === SmsSid);
 
   if (message) {
     message.status = Status;
@@ -221,7 +220,7 @@ app.post('/webhook/sms-status', (req, res) => {
     message.updatedAt = new Date().toISOString();
   }
 
-  convo.lastActivity = new Date().toISOString();
+  log.lastActivity = new Date().toISOString();
 
   res.status(200).json({ received: true });
 });
@@ -239,16 +238,16 @@ app.post('/api/sms/send', async (req, res) => {
       callbackUrl: 'https://your-server.com/webhook/sms-status',
     });
 
-    // Store the outbound message in the conversation
-    const convo = getOrCreateConversation(to);
-    convo.messages.push({
+    // Store the outbound message in the log
+    const log = getOrCreateLog(to);
+    log.messages.push({
       sid: result.sid,
       direction: 'outbound',
       body,
       status: result.status,
       timestamp: new Date().toISOString(),
     });
-    convo.lastActivity = new Date().toISOString();
+    log.lastActivity = new Date().toISOString();
 
     res.json({ success: true, sid: result.sid });
   } catch (error) {
@@ -267,17 +266,17 @@ from collections import OrderedDict
 
 app = Flask(__name__)
 
-# In-memory conversation store (use a database in production)
-conversations = OrderedDict()
+# In-memory message log per recipient (use a database in production)
+message_logs = OrderedDict()
 
-def get_or_create_conversation(phone_number):
-    if phone_number not in conversations:
-        conversations[phone_number] = {
+def get_or_create_log(phone_number):
+    if phone_number not in message_logs:
+        message_logs[phone_number] = {
             "phone_number": phone_number,
             "messages": [],
             "last_activity": None,
         }
-    return conversations[phone_number]
+    return message_logs[phone_number]
 
 @app.route("/webhook/sms-status", methods=["POST"])
 def sms_status_callback():
@@ -290,15 +289,15 @@ def sms_status_callback():
 
     print(f"[SMS Status] {sms_sid} to {to}: {status} ({detailed_status})")
 
-    convo = get_or_create_conversation(to)
-    for message in convo["messages"]:
+    log = get_or_create_log(to)
+    for message in log["messages"]:
         if message.get("sid") == sms_sid:
             message["status"] = status
             message["detailed_status"] = detailed_status
             message["updated_at"] = datetime.utcnow().isoformat()
             break
 
-    convo["last_activity"] = datetime.utcnow().isoformat()
+    log["last_activity"] = datetime.utcnow().isoformat()
 
     return jsonify({"received": True}), 200
 
@@ -316,15 +315,15 @@ def send_sms_endpoint():
         callback_url="https://your-server.com/webhook/sms-status",
     )
 
-    convo = get_or_create_conversation(to)
-    convo["messages"].append({
+    log = get_or_create_log(to)
+    log["messages"].append({
         "sid": result["sid"],
         "direction": "outbound",
         "body": body,
         "status": result["status"],
         "timestamp": datetime.utcnow().isoformat(),
     })
-    convo["last_activity"] = datetime.utcnow().isoformat()
+    log["last_activity"] = datetime.utcnow().isoformat()
 
     return jsonify({"success": True, "sid": result["sid"]})
 ```
@@ -344,195 +343,37 @@ def send_sms_endpoint():
 | `failed` | Message delivery failed |
 | `failed-dnd` | Blocked due to DND (Do Not Disturb) |
 
-## Step 3: Handle Incoming SMS Replies
+## Step 3: Expose Message Status to a Web UI
 
-Configure a webhook to receive incoming SMS replies from customers. Set this up in your Exotel Dashboard under the ExoPhone settings.
-
-<Tabs groupId="programming-language">
-<TabItem value="nodejs" label="Node.js">
-
-```javascript
-// Incoming SMS webhook receiver
-app.post('/webhook/sms-incoming', (req, res) => {
-  const { From, To, Body, SmsSid, DateCreated } = req.body;
-
-  console.log(`[Incoming SMS] From: ${From}, Body: "${Body}"`);
-
-  // Store the incoming message in the conversation
-  const convo = getOrCreateConversation(From);
-  convo.messages.push({
-    sid: SmsSid,
-    direction: 'inbound',
-    body: Body,
-    from: From,
-    to: To,
-    status: 'received',
-    timestamp: DateCreated || new Date().toISOString(),
-  });
-  convo.lastActivity = new Date().toISOString();
-
-  // Process the reply (simple keyword matching)
-  const replyText = Body.trim().toUpperCase();
-
-  if (replyText === 'YES' || replyText === 'CONFIRM') {
-    handleConfirmation(From);
-  } else if (replyText === 'NO' || replyText === 'CANCEL') {
-    handleCancellation(From);
-  } else if (replyText === 'HELP') {
-    handleHelpRequest(From);
-  } else {
-    // Store as a general message for manual review
-    console.log(`[Unrecognized reply] From ${From}: "${Body}"`);
-  }
-
-  res.status(200).json({ received: true });
-});
-
-function handleConfirmation(phoneNumber) {
-  console.log(`[Confirmed] ${phoneNumber} confirmed their appointment`);
-  // Update your database, send confirmation SMS, etc.
-}
-
-function handleCancellation(phoneNumber) {
-  console.log(`[Cancelled] ${phoneNumber} cancelled their appointment`);
-  // Update your database, trigger rebooking flow, etc.
-}
-
-function handleHelpRequest(phoneNumber) {
-  console.log(`[Help] ${phoneNumber} requested help`);
-  // Send help SMS or route to agent
-}
-```
-
-</TabItem>
-<TabItem value="python" label="Python">
-
-```python
-@app.route("/webhook/sms-incoming", methods=["POST"])
-def sms_incoming():
-    data = request.form if request.content_type != "application/json" else request.get_json()
-
-    from_number = data.get("From")
-    to_number = data.get("To")
-    body = data.get("Body", "")
-    sms_sid = data.get("SmsSid")
-    date_created = data.get("DateCreated")
-
-    print(f'[Incoming SMS] From: {from_number}, Body: "{body}"')
-
-    convo = get_or_create_conversation(from_number)
-    convo["messages"].append({
-        "sid": sms_sid,
-        "direction": "inbound",
-        "body": body,
-        "from": from_number,
-        "to": to_number,
-        "status": "received",
-        "timestamp": date_created or datetime.utcnow().isoformat(),
-    })
-    convo["last_activity"] = datetime.utcnow().isoformat()
-
-    # Process the reply
-    reply_text = body.strip().upper()
-
-    if reply_text in ("YES", "CONFIRM"):
-        handle_confirmation(from_number)
-    elif reply_text in ("NO", "CANCEL"):
-        handle_cancellation(from_number)
-    elif reply_text == "HELP":
-        handle_help_request(from_number)
-    else:
-        print(f'[Unrecognized reply] From {from_number}: "{body}"')
-
-    return jsonify({"received": True}), 200
-
-def handle_confirmation(phone_number):
-    print(f"[Confirmed] {phone_number} confirmed their appointment")
-
-def handle_cancellation(phone_number):
-    print(f"[Cancelled] {phone_number} cancelled their appointment")
-
-def handle_help_request(phone_number):
-    print(f"[Help] {phone_number} requested help")
-```
-
-</TabItem>
-</Tabs>
-
-:::info
-To receive incoming SMS, configure the **SMS URL** on your ExoPhone in the Exotel Dashboard. Navigate to **ExoPhones** > select your number > **SMS Settings** > set the incoming SMS webhook URL.
-:::
-
-## Step 4: Build the Conversation UI API
-
-Expose API endpoints that a frontend application can consume to display and manage SMS conversations.
+Expose API endpoints that a frontend application can use to show message status and send messages.
 
 <Tabs groupId="programming-language">
 <TabItem value="nodejs" label="Node.js">
 
 ```javascript
-// List all conversations
-app.get('/api/conversations', (req, res) => {
-  const convos = Array.from(conversations.values())
-    .map((convo) => ({
-      phoneNumber: convo.phoneNumber,
-      messageCount: convo.messages.length,
-      lastMessage: convo.messages[convo.messages.length - 1] || null,
-      lastActivity: convo.lastActivity,
-      hasUnread: convo.messages.some(
-        (m) => m.direction === 'inbound' && !m.read,
-      ),
+// List recipients with their latest message status
+app.get('/api/messages', (req, res) => {
+  const recipients = Array.from(messageLogs.values())
+    .map((log) => ({
+      phoneNumber: log.phoneNumber,
+      messageCount: log.messages.length,
+      lastMessage: log.messages[log.messages.length - 1] || null,
+      lastActivity: log.lastActivity,
     }))
     .sort((a, b) => new Date(b.lastActivity) - new Date(a.lastActivity));
 
-  res.json({ conversations: convos, total: convos.length });
+  res.json({ recipients, total: recipients.length });
 });
 
-// Get a single conversation with full message history
-app.get('/api/conversations/:phoneNumber', (req, res) => {
-  const { phoneNumber } = req.params;
-  const convo = conversations.get(phoneNumber);
+// Get the full message history for one recipient
+app.get('/api/messages/:phoneNumber', (req, res) => {
+  const log = messageLogs.get(req.params.phoneNumber);
 
-  if (!convo) {
-    return res.status(404).json({ error: 'Conversation not found' });
+  if (!log) {
+    return res.status(404).json({ error: 'No messages for this number' });
   }
 
-  // Mark inbound messages as read
-  convo.messages.forEach((m) => {
-    if (m.direction === 'inbound') m.read = true;
-  });
-
-  res.json(convo);
-});
-
-// Send a reply within a conversation
-app.post('/api/conversations/:phoneNumber/reply', async (req, res) => {
-  try {
-    const { phoneNumber } = req.params;
-    const { body, dltEntityId, dltTemplateId } = req.body;
-
-    const result = await sendSms({
-      to: phoneNumber,
-      body,
-      dltEntityId,
-      dltTemplateId,
-      callbackUrl: 'https://your-server.com/webhook/sms-status',
-    });
-
-    const convo = getOrCreateConversation(phoneNumber);
-    convo.messages.push({
-      sid: result.sid,
-      direction: 'outbound',
-      body,
-      status: result.status,
-      timestamp: new Date().toISOString(),
-    });
-    convo.lastActivity = new Date().toISOString();
-
-    res.json({ success: true, sid: result.sid });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
+  res.json(log);
 });
 
 // Bulk send to multiple recipients
@@ -570,64 +411,31 @@ app.listen(3000, () => console.log('SMS service running on :3000'));
 <TabItem value="python" label="Python">
 
 ```python
-@app.route("/api/conversations", methods=["GET"])
-def list_conversations():
-    convos = []
-    for phone, convo in sorted(
-        conversations.items(),
+@app.route("/api/messages", methods=["GET"])
+def list_recipients():
+    recipients = []
+    for phone, log in sorted(
+        message_logs.items(),
         key=lambda x: x[1].get("last_activity") or "",
         reverse=True,
     ):
-        messages = convo["messages"]
-        convos.append({
-            "phone_number": convo["phone_number"],
+        messages = log["messages"]
+        recipients.append({
+            "phone_number": log["phone_number"],
             "message_count": len(messages),
             "last_message": messages[-1] if messages else None,
-            "last_activity": convo["last_activity"],
-            "has_unread": any(
-                m["direction"] == "inbound" and not m.get("read")
-                for m in messages
-            ),
+            "last_activity": log["last_activity"],
         })
 
-    return jsonify({"conversations": convos, "total": len(convos)})
+    return jsonify({"recipients": recipients, "total": len(recipients)})
 
-@app.route("/api/conversations/<phone_number>", methods=["GET"])
-def get_conversation(phone_number):
-    convo = conversations.get(phone_number)
-    if not convo:
-        return jsonify({"error": "Conversation not found"}), 404
+@app.route("/api/messages/<phone_number>", methods=["GET"])
+def get_messages(phone_number):
+    log = message_logs.get(phone_number)
+    if not log:
+        return jsonify({"error": "No messages for this number"}), 404
 
-    for m in convo["messages"]:
-        if m["direction"] == "inbound":
-            m["read"] = True
-
-    return jsonify(convo)
-
-@app.route("/api/conversations/<phone_number>/reply", methods=["POST"])
-def reply_to_conversation(phone_number):
-    data = request.get_json()
-    body = data.get("body")
-
-    result = send_sms(
-        to=phone_number,
-        body=body,
-        dlt_entity_id=data.get("dlt_entity_id"),
-        dlt_template_id=data.get("dlt_template_id"),
-        callback_url="https://your-server.com/webhook/sms-status",
-    )
-
-    convo = get_or_create_conversation(phone_number)
-    convo["messages"].append({
-        "sid": result["sid"],
-        "direction": "outbound",
-        "body": body,
-        "status": result["status"],
-        "timestamp": datetime.utcnow().isoformat(),
-    })
-    convo["last_activity"] = datetime.utcnow().isoformat()
-
-    return jsonify({"success": True, "sid": result["sid"]})
+    return jsonify(log)
 
 @app.route("/api/sms/bulk", methods=["POST"])
 def bulk_send():
@@ -690,7 +498,7 @@ Without DLT registration, SMS to Indian numbers will be **blocked by telecom ope
 ### Template Example
 
 ```
-DLT Template: "Your appointment is confirmed for {#var#} at {#var#}. Reply YES to confirm or NO to cancel."
+DLT Template: "Your appointment is confirmed for {#var#} at {#var#}. Thank you for choosing {#var#}."
 Template ID: 9876543210987654321
 ```
 
@@ -702,11 +510,9 @@ When sending, the `Body` must match the registered template format with variable
 |--------|----------|-------------|
 | `POST` | `/api/sms/send` | Send a single SMS |
 | `POST` | `/api/sms/bulk` | Send SMS to multiple recipients |
-| `GET` | `/api/conversations` | List all conversations |
-| `GET` | `/api/conversations/:phone` | Get full conversation history |
-| `POST` | `/api/conversations/:phone/reply` | Reply within a conversation |
+| `GET` | `/api/messages` | List recipients with their latest message status |
+| `GET` | `/api/messages/:phone` | Get the message history for one recipient |
 | `POST` | `/webhook/sms-status` | SMS delivery status callback |
-| `POST` | `/webhook/sms-incoming` | Incoming SMS webhook |
 
 ## Next Steps
 

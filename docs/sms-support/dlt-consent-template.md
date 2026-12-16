@@ -37,7 +37,6 @@ Explicit consent can be collected through:
 | Method | Example | Evidence |
 |--------|---------|----------|
 | **Web form** | Checkbox on website: "I agree to receive promotional SMS" | Database record with timestamp |
-| **SMS opt-in** | Customer replies "YES" or "START" to a promotional message | Inbound SMS log |
 | **Written form** | Physical registration form with consent checkbox | Scanned document |
 | **App consent** | In-app permission prompt for marketing messages | App activity log |
 | **IVR consent** | Voice-based opt-in via a phone call flow | Call recording or log |
@@ -111,7 +110,7 @@ A consent template is a pre-registered format that describes the consent collect
 | Field | Description | Example |
 |-------|-------------|---------|
 | Template Name | Descriptive name | `website_signup_consent` |
-| Consent Collection Method | How consent is obtained | Web form, SMS opt-in, App, Written |
+| Consent Collection Method | How consent is obtained | Web form, App, Written |
 | Brand Name | Your business name | `Exotel Communications` |
 | Content | The consent text shown to customer | See examples below |
 
@@ -120,13 +119,7 @@ A consent template is a pre-registered format that describes the consent collect
 **Web Form Consent:**
 ```
 By signing up, you agree to receive promotional messages and offers from [Company Name]
-via SMS. You can opt out at any time by replying STOP to any message.
-```
-
-**SMS Opt-In Consent:**
-```
-Reply YES to subscribe to exclusive offers and updates from [Company Name].
-Reply STOP to unsubscribe at any time. Standard messaging rates apply.
+via SMS. You can opt out at any time using the preference center link or by contacting [Support Contact].
 ```
 
 **App Consent:**
@@ -143,7 +136,6 @@ Customers must be able to revoke their consent at any time. You are required to:
 
 | Mechanism | Implementation |
 |-----------|----------------|
-| **SMS keyword** | Accept `STOP`, `UNSUBSCRIBE`, `CANCEL`, or `NO` as opt-out keywords |
 | **Web portal** | Provide a preference center URL where customers can manage subscriptions |
 | **Customer support** | Process opt-out requests received via phone or email |
 | **In-app settings** | Allow users to disable SMS notifications in your app |
@@ -155,33 +147,6 @@ When a customer opts out:
 1. **Remove consent from DLT** -- Update the consent record on your DLT portal.
 2. **Stop sending immediately** -- Do not send any more promotional messages to the number.
 3. **Confirm opt-out** -- Send a final confirmation message (transactional): "You have been unsubscribed from [Company Name] promotional messages."
-
-### Handling Opt-Out via Two-Way SMS
-
-If you use [Two-Way SMS](/docs/sms-support/two-way-sms) to handle opt-outs:
-
-```javascript
-app.post('/sms/inbound', (req, res) => {
-  const { From, Body } = req.body;
-  const keyword = Body.trim().toUpperCase();
-
-  const optOutKeywords = ['STOP', 'UNSUBSCRIBE', 'CANCEL', 'NO', 'OPTOUT'];
-
-  if (optOutKeywords.includes(keyword)) {
-    // Remove consent from your database
-    removeConsent(From);
-
-    // Remove consent from DLT portal (via portal API or manual process)
-    removeDltConsent(From);
-
-    // Send confirmation
-    sendTransactionalSms(From,
-      'You have been unsubscribed from promotional messages. You will no longer receive offers from us.');
-  }
-
-  res.status(200).send('OK');
-});
-```
 
 :::warning
 TRAI regulations require that opt-out requests are honored within 7 days. Best practice is to process them immediately.
@@ -196,8 +161,8 @@ Maintain detailed records of all consent activities:
 | Record | Details |
 |--------|---------|
 | Consent date | When the customer opted in |
-| Consent method | How consent was collected (web, SMS, app) |
-| Consent evidence | Proof of consent (form submission ID, SMS log) |
+| Consent method | How consent was collected (web, app, written) |
+| Consent evidence | Proof of consent (form submission ID, app consent log) |
 | Revocation date | When the customer opted out (if applicable) |
 | Communication types | What types of messages the customer consented to |
 
@@ -205,7 +170,7 @@ Maintain detailed records of all consent activities:
 
 - [ ] Consent records uploaded to DLT portal for all promotional SMS recipients
 - [ ] Consent templates registered on DLT portal
-- [ ] Opt-out mechanism implemented and tested (STOP keyword at minimum)
+- [ ] Opt-out mechanism implemented and tested
 - [ ] Opt-out requests processed within 7 days
 - [ ] Consent records maintained for at least 1 year after revocation
 - [ ] Promotional SMS only sent during 9 AM - 9 PM IST
@@ -242,4 +207,3 @@ When a customer registers preferences on their operator's DND portal, promotiona
 - [DLT Template Registration](/docs/sms-support/dlt-template-registration) -- Register message templates
 - [DLT Entity Registration](/docs/sms-support/dlt-entity-registration) -- Entity registration guide
 - [Promotional SMS](/docs/sms-support/promotional-sms) -- Sending promotional messages
-- [Two-Way SMS](/docs/sms-support/two-way-sms) -- Handle opt-in/opt-out via SMS

@@ -336,7 +336,10 @@
 
     { "source": "/api/create-and-update-user-sip-password", "destination": "/docs/sip-trunking/overview", "permanent": true },
     { "source": "/api/create-and-update-user-sip-password-2", "destination": "/docs/sip-trunking/overview", "permanent": true },
-    { "source": "/api/trunk-settings-set-trunk-alias", "destination": "/docs/sip-trunking/overview", "permanent": true }
+    { "source": "/api/trunk-settings-set-trunk-alias", "destination": "/docs/sip-trunking/overview", "permanent": true },
+    { "source": "/docs/sms-support/two-way-sms", "destination": "/docs/sms-support/overview", "permanent": false },
+    { "source": "/docs/sms-support/two-way-sms/", "destination": "/docs/sms-support/overview", "permanent": false },
+    { "source": "/docs/sms-support/two-way-sms.md", "destination": "/docs/sms-support/overview", "permanent": false }
   ],
   "headers": [
     {
