@@ -2069,5 +2069,39 @@
       }
     ],
     "answer_length": 515
+  },
+  {
+    "timestamp": "2026-12-17T07:08:28.619Z",
+    "response_id": "e00f3dfa-4817-488a-814e-ad1dd1400542",
+    "question": "are there any retry attempts in SMS campaign?",
+    "question_length": 45,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 5530,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Auto Retry on Busy",
+        "product": "call-support",
+        "url": "/docs/call-support/advanced-features/auto-retry"
+      },
+      {
+        "title": "Long SMS (Concatenated Messages)",
+        "product": "sms-support",
+        "url": "/docs/sms-support/long-sms"
+      },
+      {
+        "title": "Promotional SMS",
+        "product": "sms-support",
+        "url": "/docs/sms-support/promotional-sms"
+      },
+      {
+        "title": "SMS Status Codes",
+        "product": "SMS API",
+        "url": "/docs/sms-api/api-reference/status-codes"
+      }
+    ],
+    "answer_length": 800
   }
 ]
