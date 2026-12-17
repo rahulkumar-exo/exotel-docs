@@ -2495,5 +2495,39 @@
     "response_time_ms": 1106,
     "error": "[GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent: [503 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
     "failed": true
+  },
+  {
+    "timestamp": "2026-12-17T10:52:46.251Z",
+    "response_id": "2dcf80fb-f281-4ddd-9fdd-daca3c9edf3e",
+    "question": "trying again",
+    "question_length": 12,
+    "has_history": true,
+    "history_length": 6,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1059,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Verify OTP",
+        "product": "ExoVerify",
+        "url": "/docs/exoverify-api/api-reference/verify-otp"
+      },
+      {
+        "title": "Verify OTP",
+        "product": "ExoVerify",
+        "url": "/docs/exoverify-api/api-reference/verify-otp"
+      },
+      {
+        "title": "WhatsApp Groups",
+        "product": "WhatsApp API",
+        "url": "/docs/whatsapp-api/api-reference/groups"
+      },
+      {
+        "title": "WhatsApp Groups",
+        "product": "WhatsApp API",
+        "url": "/docs/whatsapp-api/api-reference/groups"
+      }
+    ],
+    "answer_length": 776
   }
 ]
