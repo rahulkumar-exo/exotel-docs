@@ -2205,5 +2205,39 @@
       }
     ],
     "answer_length": 995
+  },
+  {
+    "timestamp": "2026-12-17T08:38:40.377Z",
+    "response_id": "68954f90-bc4b-4913-a842-1f4cdc1298a5",
+    "question": "okay anything else any /v1 /v2 version changes",
+    "question_length": 46,
+    "has_history": true,
+    "history_length": 2,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 7178,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Tools",
+        "product": "mcp-server",
+        "url": "/docs/mcp-server/tools-reference"
+      },
+      {
+        "title": "SIP Trunking quickstart",
+        "product": "sip-trunking",
+        "url": "/docs/sip-trunking/quickstart"
+      },
+      {
+        "title": "Application Management",
+        "product": "ip-pstn-webrtc",
+        "url": "/docs/ip-pstn-webrtc/api-reference/applications"
+      },
+      {
+        "title": "App Builder",
+        "product": "app-bazaar",
+        "url": "/docs/app-bazaar/app-builder"
+      }
+    ],
+    "answer_length": 816
   }
 ]
