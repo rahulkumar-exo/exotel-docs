@@ -2377,5 +2377,39 @@
     ],
     "answer_length": 378,
     "cache_hit": true
+  },
+  {
+    "timestamp": "2026-12-17T10:49:41.607Z",
+    "response_id": "bc07a883-95b0-4c9e-89a9-904e6c9a9e93",
+    "question": "is there an api where I can setup my application such that we can do leg change / agent handover.",
+    "question_length": 97,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1255,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Exotel CLI Command Reference",
+        "product": "cli",
+        "url": "/docs/cli/commands"
+      },
+      {
+        "title": "Exotel CLI Command Reference",
+        "product": "cli",
+        "url": "/docs/cli/commands"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "Manage VN Allocations",
+        "product": "lead-assist-greenvn",
+        "url": "/docs/lead-assist-greenvn/api-reference/manage-allocations"
+      }
+    ],
+    "answer_length": 620
   }
 ]
