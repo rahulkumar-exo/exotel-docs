@@ -2453,5 +2453,39 @@
       }
     ],
     "answer_length": 1024
+  },
+  {
+    "timestamp": "2026-12-17T10:52:11.266Z",
+    "response_id": "14738ed4-ad0c-4f7f-afd6-129273961f09",
+    "question": "Can I change the leg of a running call? So if I had received an incoming call from number 123 and it is connected to me, can I change my leg to connect to another user, let's say 456?",
+    "question_length": 183,
+    "has_history": true,
+    "history_length": 6,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1987,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Exotel CLI Command Reference",
+        "product": "cli",
+        "url": "/docs/cli/commands"
+      },
+      {
+        "title": "Exotel CLI Command Reference",
+        "product": "cli",
+        "url": "/docs/cli/commands"
+      },
+      {
+        "title": "Connect Two Numbers",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/api-reference/connect-two-numbers"
+      },
+      {
+        "title": "Manage VN Allocations",
+        "product": "lead-assist-greenvn",
+        "url": "/docs/lead-assist-greenvn/api-reference/manage-allocations"
+      }
+    ],
+    "answer_length": 1051
   }
 ]
