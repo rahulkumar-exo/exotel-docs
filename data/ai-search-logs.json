@@ -2035,5 +2035,39 @@
       }
     ],
     "answer_length": 3048
+  },
+  {
+    "timestamp": "2026-12-17T05:42:40.967Z",
+    "response_id": "2caa9520-97ca-4ddf-ae41-f783c5fe00b9",
+    "question": "base url for my account",
+    "question_length": 23,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1065,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "URL Shortening & Click Tracking",
+        "product": "SMS API",
+        "url": "/docs/sms-api/api-reference/url-shortening"
+      },
+      {
+        "title": "Shorten URL",
+        "product": "url-shortening",
+        "url": "/docs/url-shortening/api-reference/shorten-url"
+      },
+      {
+        "title": "URL Shortening",
+        "product": "url-shortening",
+        "url": "/docs/url-shortening/overview"
+      },
+      {
+        "title": "WhatsApp Groups",
+        "product": "WhatsApp API",
+        "url": "/docs/whatsapp-api/api-reference/groups"
+      }
+    ],
+    "answer_length": 515
   }
 ]
