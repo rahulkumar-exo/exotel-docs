@@ -2411,5 +2411,13 @@
       }
     ],
     "answer_length": 620
+  },
+  {
+    "timestamp": "2026-12-17T10:50:19.910Z",
+    "question": "Right now, if a client has an exotic account and they come on delete that exotic account on our system, can we make an API call which disconnects our leg and connects it to the particular phone number, and that phone number is controlled by us.",
+    "question_length": 244,
+    "response_time_ms": 1582,
+    "error": "[GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent: [503 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "failed": true
   }
 ]
