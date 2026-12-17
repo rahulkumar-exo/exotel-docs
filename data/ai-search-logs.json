@@ -2529,5 +2529,13 @@
       }
     ],
     "answer_length": 776
+  },
+  {
+    "timestamp": "2026-12-17T10:53:24.477Z",
+    "question": "This is what  I asked:\n> I won't be using CLIA. I am a third party service that integrates with Exodel. Is there an API that I it can hit",
+    "question_length": 137,
+    "response_time_ms": 2293,
+    "error": "[GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent: [503 ] This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "failed": true
   }
 ]
