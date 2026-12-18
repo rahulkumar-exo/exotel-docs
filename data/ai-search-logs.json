@@ -3120,5 +3120,39 @@
     ],
     "answer_length": 750,
     "cache_hit": true
+  },
+  {
+    "timestamp": "2026-12-18T06:01:13.622Z",
+    "response_id": "fda2dd1a-38b5-4f49-a917-e59d1d897abf",
+    "question": "Do you have a reseller or partner program where we create a sub-account for each of our business customers, run their KYC (hosted or by API), buy numbers into those sub-accounts by API, and get separate billing for each? If not, can we hold numbers under our own KYC and use them for our customers' AI calls?",
+    "question_length": 308,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1034,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Bring Your Own MCP",
+        "product": "voicebot-tools",
+        "url": "/docs/voicebot-tools/mcp-integration"
+      },
+      {
+        "title": "Getting Started: Signing Up and Sharing Your Bot",
+        "product": "chatbot",
+        "url": "/docs/chatbot/getting-started"
+      },
+      {
+        "title": "Getting Started: Signing Up and Sharing Your Bot",
+        "product": "chatbot",
+        "url": "/docs/chatbot/getting-started"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      }
+    ],
+    "answer_length": 176
   }
 ]
