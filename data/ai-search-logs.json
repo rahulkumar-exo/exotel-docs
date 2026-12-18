@@ -3430,5 +3430,39 @@
     ],
     "answer_length": 923,
     "cache_hit": true
+  },
+  {
+    "timestamp": "2026-12-18T11:30:53.416Z",
+    "response_id": "d1b655e8-c5f6-44ad-a985-d24ce0abc8d4",
+    "question": "What are the Status we will get from IVR",
+    "question_length": 40,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 1051,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "Manage VN Allocations",
+        "product": "lead-assist-greenvn",
+        "url": "/docs/lead-assist-greenvn/api-reference/manage-allocations"
+      },
+      {
+        "title": "Create an Allocation",
+        "product": "lead-assist",
+        "url": "/docs/lead-assist/api-reference/create-allocation"
+      },
+      {
+        "title": "Exotel CLI Troubleshooting",
+        "product": "cli",
+        "url": "/docs/cli/troubleshooting"
+      }
+    ],
+    "answer_length": 455
   }
 ]
