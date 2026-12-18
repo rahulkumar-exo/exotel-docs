@@ -2983,5 +2983,39 @@
       }
     ],
     "answer_length": 2384
+  },
+  {
+    "timestamp": "2026-12-18T05:31:21.926Z",
+    "response_id": "8612272c-234a-4a51-8dde-a30f7ac345d7",
+    "question": "pricing for each sms",
+    "question_length": 20,
+    "has_history": true,
+    "history_length": 2,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 2357,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "SMS Pricing",
+        "product": "sms-support",
+        "url": "/docs/sms-support/sms-pricing"
+      },
+      {
+        "title": "SMS Pricing",
+        "product": "sms-support",
+        "url": "/docs/sms-support/sms-pricing"
+      },
+      {
+        "title": "Long SMS (Concatenated Messages)",
+        "product": "sms-support",
+        "url": "/docs/sms-support/long-sms"
+      },
+      {
+        "title": "SMS Pricing",
+        "product": "sms-support",
+        "url": "/docs/sms-support/sms-pricing"
+      }
+    ],
+    "answer_length": 176
   }
 ]
