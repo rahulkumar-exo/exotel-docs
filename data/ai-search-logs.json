@@ -3017,5 +3017,39 @@
       }
     ],
     "answer_length": 176
+  },
+  {
+    "timestamp": "2026-12-18T05:33:49.294Z",
+    "response_id": "3a9b74c6-5a56-49c3-b63a-6e88e1c133bf",
+    "question": "does exotel provide 9series virtual mobile numbers?",
+    "question_length": 51,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 2379,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Exotel CLI Troubleshooting",
+        "product": "cli",
+        "url": "/docs/cli/troubleshooting"
+      },
+      {
+        "title": "Exotel CLI Command Reference",
+        "product": "cli",
+        "url": "/docs/cli/commands"
+      },
+      {
+        "title": "Exotel CLI",
+        "product": "cli",
+        "url": "/docs/cli/overview"
+      },
+      {
+        "title": "Exotel LeadSquared Mobile App Integration",
+        "product": "integrations",
+        "url": "/docs/integrations/leadsquared-mobile"
+      }
+    ],
+    "answer_length": 176
   }
 ]
