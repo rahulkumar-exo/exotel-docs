@@ -3808,5 +3808,39 @@
     ],
     "answer_length": 850,
     "cache_hit": true
+  },
+  {
+    "timestamp": "2026-12-19T06:25:06.272Z",
+    "response_id": "691b8fe9-da67-43c3-becf-3b4eb98348e9",
+    "question": "i want to change test to speech voice from femaleto male voice",
+    "question_length": 62,
+    "has_history": false,
+    "history_length": 0,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 959,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Voice v2",
+        "product": "Voice API",
+        "url": "/docs/voice-api/getting-started/overview"
+      },
+      {
+        "title": "Voice v3",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/overview"
+      },
+      {
+        "title": "Voice v1",
+        "product": "voice-v1",
+        "url": "/docs/voice-v1/overview"
+      },
+      {
+        "title": "Voice v3",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/overview"
+      }
+    ],
+    "answer_length": 349
   }
 ]
