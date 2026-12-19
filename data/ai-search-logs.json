@@ -3842,5 +3842,39 @@
       }
     ],
     "answer_length": 349
+  },
+  {
+    "timestamp": "2026-12-19T06:57:21.053Z",
+    "response_id": "7b064ad8-4818-4076-9dc1-0e808cc4f1ce",
+    "question": "how max size of thta recording audio when call  with intaractive",
+    "question_length": 64,
+    "has_history": true,
+    "history_length": 2,
+    "model_used": "gemini-2.5-flash",
+    "response_time_ms": 940,
+    "relevant_chunks_found": 8,
+    "source_pages": [
+      {
+        "title": "Connect Two Numbers",
+        "product": "voice-v3",
+        "url": "/docs/voice-v3/api-reference/connect-two-numbers"
+      },
+      {
+        "title": "Call Recording Access",
+        "product": "reporting",
+        "url": "/docs/reporting/recording-access"
+      },
+      {
+        "title": "Call Recording",
+        "product": "call-support",
+        "url": "/docs/call-support/call-features/call-recording"
+      },
+      {
+        "title": "Call Recording",
+        "product": "call-support",
+        "url": "/docs/call-support/call-features/call-recording"
+      }
+    ],
+    "answer_length": 340
   }
 ]
